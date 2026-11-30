@@ -33,30 +33,36 @@ fi
 mkdir -p "$HEAVY_DIR"
 
 # Slots are taken in a fixed order, so two --all callers can't deadlock; a single-slot caller never waits on a second.
+held=()
 if [ "$all" = 1 ]; then
   for i in $(seq 1 "$slots"); do
     exec {fd}>"$HEAVY_DIR/heavy.$i"
     flock "$fd"
+    held+=("$fd")
   done
 else
   got=0
   while [ "$got" = 0 ]; do
     for i in $(seq 1 "$slots"); do
       exec {fd}>"$HEAVY_DIR/heavy.$i"
-      if flock -n "$fd"; then got=1; break; fi
+      if flock -n "$fd"; then got=1; held+=("$fd"); break; fi
       exec {fd}>&-
     done
     [ "$got" = 1 ] || sleep 5
   done
 fi
+# The command must not inherit the lock fds: daemons it leaves behind (MSBuild nodes with node reuse, VBCSCompiler,
+# a test host) would keep the slot held after it ends.
+run() { local f; for f in "${held[@]}"; do eval "exec $f>&-"; done; exec "$@"; }
+
 echo "heavy.sh: running (load $(cut -d' ' -f1 /proc/loadavg)): $*" >&2
 
 if [ -z "$deadline" ]; then
-  "$@"
+  ( run "$@" )
   exit $?
 fi
 
-setsid "$@" &
+( run setsid "$@" ) &
 cmd=$!
 timeout "$deadline" tail --pid="$cmd" -f /dev/null
 if kill -0 "$cmd" 2>/dev/null; then
