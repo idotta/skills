@@ -39,7 +39,9 @@ pr = run(["gh", "pr", "view", "--json", "number", "-q", ".number"], top)
 read = (
     'then read the latest "PR Reviewer Guide" and "PR Code Suggestions" comments with '
     f"`gh pr view {pr or '<n>'} --comments`. Fix real findings; for the rest, give the reason "
-    "you're skipping it in the PR. The review is advisory, not a gate."
+    "you're skipping it in the PR. The review is advisory, not a gate. A finding is real only if you can "
+    "name the path that reaches it and show it with a test that fails without the fix; skip a case the "
+    'code already rules out as "unreachable: <what rules it out>" instead of adding a guard.'
 )
 if pr:
     sha = run(["git", "rev-parse", "HEAD"], top)

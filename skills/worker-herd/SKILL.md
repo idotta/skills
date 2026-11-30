@@ -105,6 +105,9 @@ New work gets a new worker with a fresh brief.
     - the display size;
     - the rule to run the stack through `heavy.sh` and stop it afterwards.
   - Ask it for defects with evidence (screenshot path, API response) and a list of what it checked and found fine.
+  - Have it run from its own detached worktree of the head (`git worktree add --detach <dir> <sha>`, plus copies of any gitignored
+    directories the build needs, copied whole), never from the worker's worktree: the worker moves on to its next branch while
+    the check runs.
   - Before reporting the PR as ready, look yourself at a screenshot of every state the PR changes. The subagent's
     measurements and its own reading of the screenshots back that up; they don't replace it.
 - A PR is ready when CI is green on its head, its stress run is clean under `--all`, and its review is answered. Then

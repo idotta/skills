@@ -35,3 +35,6 @@ You work for me. You're an engineer. Talk to me like that.
 After each push to a PR, CI might post a review: PR-Agent, as `github-actions[bot]` comments
 "PR Reviewer Guide" and "PR Code Suggestions". If the PR has a `review / pr-agent` check, wait for it, then read the latest
 of each with `gh pr view <n> --comments`. Fix real findings; for the rest, give the reason you're skipping it in the PR. The review is advisory, not a gate.
+A finding is real only if you can name the path in the code that reaches it (the caller, input or state) and show it
+with a test that fails without the fix. If the types, a constructor, a validator or the only caller already rule the case
+out, skip it as "unreachable: <what rules it out>"; don't add a guard because the review asked "what if".
