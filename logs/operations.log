@@ -1,0 +1,5 @@
+{"ts":"2026-11-30T14:51:35-03:00","cmd":"diff","args":{"scope":"global"},"status":"error","msg":"config not found: run 'skillshare init' first"}
+{"ts":"2026-11-30T14:51:52-03:00","cmd":"init","args":{"source_created":true},"status":"ok","ms":5}
+{"ts":"2026-11-30T14:51:53-03:00","cmd":"init","status":"ok","ms":3}
+{"ts":"2026-11-30T14:51:58-03:00","cmd":"sync","args":{"dry_run":false,"force":false,"scope":"global","targets_failed":0,"targets_total":0},"status":"ok","ms":3}
+{"ts":"2026-11-30T14:53:32-03:00","cmd":"git-root","args":{"scope":"root"},"status":"ok","ms":37}
