@@ -29,3 +29,9 @@ You work for me. You're an engineer. Talk to me like that.
   ## Environment
 
   - Read ~/.config/herdr-app/AGENTS.md
+
+## AI review
+
+After each push to a PR, CI might post a review: PR-Agent, as `github-actions[bot]` comments
+"PR Reviewer Guide" and "PR Code Suggestions". If the PR has a `review / pr-agent` check, wait for it, then read the latest
+of each with `gh pr view <n> --comments`. Fix real findings; for the rest, give the reason you're skipping it in the PR. The review is advisory, not a gate.
