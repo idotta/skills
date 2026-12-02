@@ -1,0 +1,13 @@
+{
+  "Home": {
+    "Title": "Main navigation destination and landing-page heading.",
+    "Count": "Label followed by an item count. {0:N0} is a localized whole number. No grammatical plural variation is required for this label."
+  },
+  "Common": {
+    "Save": "Imperative button caption that commits edits."
+  },
+  "Errors": {
+    "NameRequired": "Validation message shown below an empty name field.",
+    "NameTooLong": "Validation message below a name field. {0:N0} is the maximum allowed number of characters."
+  }
+}

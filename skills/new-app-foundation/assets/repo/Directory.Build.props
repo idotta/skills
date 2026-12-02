@@ -1,0 +1,67 @@
+<Project>
+  <PropertyGroup Label="Build">
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Features>strict</Features>
+    <IsPackable>false</IsPackable>
+    <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
+    <!-- Each gate profile sets its own ArtifactsPath below the gate output root. -->
+    <UseArtifactsOutput>true</UseArtifactsOutput>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Project kinds">
+    <IsTestProject Condition="$(MSBuildProjectName.EndsWith('.Tests')) Or $(MSBuildProjectName.EndsWith('.ViewTests'))">true</IsTestProject>
+    <IsTestSupportProject Condition="$(MSBuildProjectName.EndsWith('.TestSupport'))">true</IsTestSupportProject>
+    <_UnderTestsFolder>$(MSBuildProjectDirectory.Replace('\', '/').ToLowerInvariant().Contains('/tests/'))</_UnderTestsFolder>
+  </PropertyGroup>
+
+  <!-- Both test suffixes run xunit v3 on Microsoft.Testing.Platform; global.json selects the MTP runner. -->
+  <PropertyGroup Condition="'$(IsTestProject)' == 'true'">
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(IsTestProject)' == 'true'">
+    <PackageReference Include="xunit.v3.mtp-v2" />
+  </ItemGroup>
+
+  <!-- A project under tests/ that matches no suffix would build but never run. -->
+  <Target Name="RefuseUnsuffixedTestProject" BeforeTargets="BeforeBuild"
+          Condition="'$(_UnderTestsFolder)' == 'true' And '$(IsTestProject)' != 'true' And '$(IsTestSupportProject)' != 'true'">
+    <Error Text="$(MSBuildProjectName) is under a tests folder but ends in none of .Tests, .ViewTests, .TestSupport, so its tests would never run. Rename it or move it." />
+  </Target>
+
+  <PropertyGroup Label="Static analysis">
+    <!-- Pinned, not 'latest': an SDK bump must not change the rule set under a green build.
+         TODO(app): raise deliberately with each SDK band, in its own PR. -->
+    <AnalysisLevel>11.0</AnalysisLevel>
+    <AnalysisMode>All</AnalysisMode>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <CodeAnalysisTreatWarningsAsErrors>true</CodeAnalysisTreatWarningsAsErrors>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <!-- Needed for IDE0005 at build time; CS1591 is noise for an app. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <PublishDocumentationFiles>false</PublishDocumentationFiles>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <!-- Debt: codes listed here stay warnings. Directory.Build.targets derives the MSBuild-layer list
+         from this one. Keep it short and count it. Example: <WarningsNotAsErrors>$(WarningsNotAsErrors);CA1848</WarningsNotAsErrors> -->
+  </PropertyGroup>
+
+  <PropertyGroup Label="NuGet audit">
+    <NuGetAuditMode>all</NuGetAuditMode>
+    <!-- Moderate+ on PRs; the nightly workflow passes -p:NuGetAuditLevel=low so a new low advisory
+         reddens one scheduled run instead of every open PR. -->
+    <NuGetAuditLevel Condition="'$(NuGetAuditLevel)' == ''">moderate</NuGetAuditLevel>
+  </PropertyGroup>
+
+  <!-- Scope bans to the domain and protocol libraries. Adjust these names for your project map. -->
+  <ItemGroup Label="Banned APIs" Condition="'$(MSBuildProjectName)' == 'App.Core' Or $(MSBuildProjectName.EndsWith('.Protocol'))">
+    <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" PrivateAssets="all" />
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.txt" Link="BannedSymbols.txt" Visible="false" />
+  </ItemGroup>
+
+  <!-- Release PRs update the canonical stable three-part version. Use a separate channel or an
+       explicit monotonically increasing MSI mapping before distributing prerelease installers. -->
+  <PropertyGroup Label="Version">
+    <Version>0.1.0</Version>
+  </PropertyGroup>
+</Project>

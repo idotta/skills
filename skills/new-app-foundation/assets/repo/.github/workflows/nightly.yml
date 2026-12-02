@@ -1,0 +1,124 @@
+name: Nightly dependency audit
+
+on:
+  schedule:
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dependency-audit
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    runs-on: windows-2025
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - name: Report advisories and outdated packages for each graph
+        shell: pwsh
+        env:
+          NuGetAuditMode: all
+          NuGetAuditLevel: low
+          AUDIT_OWNER: ${{ vars.AUDIT_OWNER }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $false
+          if ([string]::IsNullOrWhiteSpace($env:AUDIT_OWNER)) {
+              throw 'Set the repository variable AUDIT_OWNER to an assignable GitHub username.'
+          }
+          $solution = 'App.slnx'
+          $profiles = @(
+              @{ Name = 'dev'; Configuration = 'Debug'; Driver = 'true'; Reload = 'true'; Sim = 'true'; Channel = 'QA' }
+              @{ Name = 'qa'; Configuration = 'Release'; Driver = 'true'; Reload = 'false'; Sim = 'true'; Channel = 'QA' }
+              @{ Name = 'ship'; Configuration = 'Release'; Driver = 'false'; Reload = 'false'; Sim = 'false'; Channel = 'Production' }
+          )
+          $errors = [Collections.Generic.List[string]]::new()
+          "Audit owner: @$env:AUDIT_OWNER" >> $env:GITHUB_STEP_SUMMARY
+          foreach ($profile in $profiles) {
+              $env:Configuration = $profile.Configuration
+              $env:UiDriver = $profile.Driver
+              $env:UiHotReload = $profile.Reload
+              $env:Simulator = $profile.Sim
+              $env:PublishChannel = $profile.Channel
+              $env:ArtifactsPath = Join-Path $env:RUNNER_TEMP "audit/$($profile.Name)"
+              "## $($profile.Name)" >> $env:GITHUB_STEP_SUMMARY
+              # Audit the restored graph with the structured list command. This restore must
+              # complete even when it contains an advisory so all advisories can be reported.
+              dotnet restore $solution -p:NuGetAudit=false
+              if ($LASTEXITCODE -ne 0) {
+                  $errors.Add("$($profile.Name): restore failed ($LASTEXITCODE).")
+                  continue
+              }
+              foreach ($query in @('--vulnerable', '--outdated')) {
+                  $queryArgs = @('list', $solution, 'package', $query, '--no-restore', '--format', 'json')
+                  if ($query -eq '--vulnerable') { $queryArgs += '--include-transitive' }
+                  $json = dotnet @queryArgs | Out-String
+                  if ($LASTEXITCODE -ne 0) {
+                      $errors.Add("$($profile.Name): $query failed ($LASTEXITCODE). $($json.Trim())")
+                      continue
+                  }
+                  $report = $json | ConvertFrom-Json
+                  foreach ($problem in @($report.problems)) {
+                      if ($problem) {
+                          $errors.Add("$($profile.Name): $($problem.text)")
+                      }
+                  }
+                  foreach ($project in $report.projects) {
+                      foreach ($framework in $project.frameworks) {
+                          foreach ($package in @($framework.topLevelPackages) + @($framework.transitivePackages)) {
+                              if (!$package) { continue }
+                              if ($query -eq '--vulnerable') {
+                                  foreach ($advisory in $package.vulnerabilities) {
+                                      $errors.Add("$($profile.Name): $($package.id) $($package.resolvedVersion) $($advisory.severity) $($advisory.advisoryurl)")
+                                  }
+                              } else {
+                                  "- $($package.id) $($package.resolvedVersion) -> $($package.latestVersion)" >> $env:GITHUB_STEP_SUMMARY
+                              }
+                          }
+                      }
+                  }
+              }
+          }
+          if ($errors.Count -gt 0) {
+              $errors | Sort-Object -Unique | ForEach-Object { "- $_" >> $env:GITHUB_STEP_SUMMARY }
+              throw 'Dependency audit failed. See the run summary.'
+          }
+          'No advisories reported.' >> $env:GITHUB_STEP_SUMMARY
+
+  notify-owner:
+    needs: audit
+    if: failure() && needs.audit.result == 'failure'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Assign the failed audit
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AUDIT_OWNER: ${{ vars.AUDIT_OWNER }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if (!$env:AUDIT_OWNER) { throw 'Set the AUDIT_OWNER repository variable.' }
+          $title = 'Nightly dependency audit requires review'
+          $runUrl = "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID"
+          $bodyFile = Join-Path $env:RUNNER_TEMP 'audit-issue.md'
+          "Review the dependency report and restore errors in the [audit run]($runUrl)." | Set-Content -LiteralPath $bodyFile
+          $raw = gh issue list --repo $env:GITHUB_REPOSITORY --state open --search "in:title $title" --json number,title
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $existing = $raw | ConvertFrom-Json | Where-Object { $_.title -eq $title } | Select-Object -First 1
+          if ($existing) {
+              gh issue edit $existing.number --repo $env:GITHUB_REPOSITORY --add-assignee $env:AUDIT_OWNER --body-file $bodyFile
+          } else {
+              gh issue create --repo $env:GITHUB_REPOSITORY --title $title --assignee $env:AUDIT_OWNER --body-file $bodyFile
+          }
+          exit $LASTEXITCODE

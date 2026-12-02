@@ -1,0 +1,26 @@
+<!-- Spacing and radius scale. Margins, paddings and gaps come from here, so density changes in one file.
+     The scale is 4-based; a value off the scale is a review question, not a new key. -->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!-- Gaps (StackPanel.Spacing, Grid row/column spacing) -->
+  <x:Double x:Key="Space1">4</x:Double>
+  <x:Double x:Key="Space2">8</x:Double>
+  <x:Double x:Key="Space3">12</x:Double>
+  <x:Double x:Key="Space4">16</x:Double>
+  <x:Double x:Key="Space6">24</x:Double>
+  <x:Double x:Key="Space8">32</x:Double>
+  <x:Double x:Key="Space12">48</x:Double>
+
+  <!-- Paddings and margins -->
+  <Thickness x:Key="PaddingControl">8,4</Thickness>
+  <Thickness x:Key="PaddingCard">16</Thickness>
+  <Thickness x:Key="PaddingDialog">24</Thickness>
+  <Thickness x:Key="PaddingPage">24,16</Thickness>
+  <Thickness x:Key="MarginSectionTop">0,24,0,0</Thickness>
+
+  <!-- Two radius tiers: controls (buttons, inputs, chips) and surfaces (cards, dialogs, banners). -->
+  <CornerRadius x:Key="ControlRadius">4</CornerRadius>
+  <CornerRadius x:Key="SurfaceRadius">8</CornerRadius>
+
+</ResourceDictionary>

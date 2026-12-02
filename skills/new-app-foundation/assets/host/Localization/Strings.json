@@ -1,0 +1,13 @@
+{
+  "Home": {
+    "Title": "Home",
+    "Count": "Items: {0:N0}"
+  },
+  "Common": {
+    "Save": "Save"
+  },
+  "Errors": {
+    "NameRequired": "Enter a name.",
+    "NameTooLong": "The name can contain up to {0:N0} characters."
+  }
+}

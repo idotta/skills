@@ -1,0 +1,87 @@
+<!--
+    What you paint -> which key. Views use these with DynamicResource so they follow the theme live.
+    Every key exists in Light and Dark with the same type (ThemeTokenTests).
+
+    Window / page background ............ BackgroundBrush
+    A panel, card or dialog surface ..... SurfaceCardBrush
+    A sunken well / list background ..... SurfaceSunkenBrush
+    Hover highlight on a row ............ SurfaceHoverBrush
+    A selected / active row ............. SurfaceActiveBrush
+    Hairline divider / control border ... BorderDefaultBrush
+    Normal text ......................... TextPrimaryBrush
+    Labels, captions .................... TextSecondaryBrush
+    Hints, disabled-looking text ........ TextMutedBrush
+    The main action button .............. PrimaryBrush   (text on it: OnPrimaryBrush)
+    Highlight / "active" marker ......... AccentBrush    (text on it: OnAccentBrush)
+    Status text and icons ............... SuccessBrush / WarningBrush / ErrorBrush / InfoBrush
+        their soft fills ................ SuccessBgBrush / WarningBgBrush / ErrorBgBrush / InfoBgBrush
+    Keyboard-focus outline .............. FocusRingBrush
+    Checked CheckBox / RadioButton ...... SelectionControlColor (read by ThirdPartyOverrides.axaml)
+
+    Values alias Palette.axaml keys with StaticResource; a hex value here is a review failure.
+    TODO(app): add the app's own roles (data-viz series, category badges) as rows here and keys below.
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!-- First, so the StaticResource aliases below resolve at load. TODO(app): assembly name in the URI. -->
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceInclude Source="avares://App.Host/Styles/Palette.axaml"/>
+  </ResourceDictionary.MergedDictionaries>
+
+  <ResourceDictionary.ThemeDictionaries>
+
+    <ResourceDictionary x:Key="Light">
+      <SolidColorBrush x:Key="BackgroundBrush"     Color="{StaticResource Neutral50}"/>
+      <SolidColorBrush x:Key="SurfaceCardBrush"    Color="{StaticResource Neutral0}"/>
+      <SolidColorBrush x:Key="SurfaceSunkenBrush"  Color="{StaticResource Neutral100}"/>
+      <SolidColorBrush x:Key="SurfaceHoverBrush"   Color="{StaticResource Neutral100}"/>
+      <SolidColorBrush x:Key="SurfaceActiveBrush"  Color="{StaticResource Brand100}"/>
+      <SolidColorBrush x:Key="BorderDefaultBrush"  Color="{StaticResource Neutral200}"/>
+      <SolidColorBrush x:Key="TextPrimaryBrush"    Color="{StaticResource Neutral900}"/>
+      <SolidColorBrush x:Key="TextSecondaryBrush"  Color="{StaticResource Neutral600}"/>
+      <SolidColorBrush x:Key="TextMutedBrush"      Color="{StaticResource Neutral500}"/>
+      <SolidColorBrush x:Key="PrimaryBrush"        Color="{StaticResource Brand600}"/>
+      <SolidColorBrush x:Key="OnPrimaryBrush"      Color="{StaticResource Neutral0}"/>
+      <SolidColorBrush x:Key="AccentBrush"         Color="{StaticResource Accent600}"/>
+      <SolidColorBrush x:Key="OnAccentBrush"       Color="{StaticResource Neutral0}"/>
+      <SolidColorBrush x:Key="SuccessBrush"        Color="{StaticResource Success500}"/>
+      <SolidColorBrush x:Key="SuccessBgBrush"      Color="{StaticResource SuccessBgLight}"/>
+      <SolidColorBrush x:Key="WarningBrush"        Color="{StaticResource Warning500}"/>
+      <SolidColorBrush x:Key="WarningBgBrush"      Color="{StaticResource WarningBgLight}"/>
+      <SolidColorBrush x:Key="ErrorBrush"          Color="{StaticResource Error500}"/>
+      <SolidColorBrush x:Key="ErrorBgBrush"        Color="{StaticResource ErrorBgLight}"/>
+      <SolidColorBrush x:Key="InfoBrush"           Color="{StaticResource Info500}"/>
+      <SolidColorBrush x:Key="InfoBgBrush"         Color="{StaticResource InfoBgLight}"/>
+      <SolidColorBrush x:Key="FocusRingBrush"      Color="{StaticResource Brand500}"/>
+      <StaticResource  x:Key="SelectionControlColor" ResourceKey="Brand600"/>
+    </ResourceDictionary>
+
+    <ResourceDictionary x:Key="Dark">
+      <SolidColorBrush x:Key="BackgroundBrush"     Color="{StaticResource Neutral950}"/>
+      <SolidColorBrush x:Key="SurfaceCardBrush"    Color="{StaticResource Neutral900}"/>
+      <SolidColorBrush x:Key="SurfaceSunkenBrush"  Color="{StaticResource Neutral950}"/>
+      <SolidColorBrush x:Key="SurfaceHoverBrush"   Color="{StaticResource Neutral800}"/>
+      <SolidColorBrush x:Key="SurfaceActiveBrush"  Color="{StaticResource Brand900}"/>
+      <SolidColorBrush x:Key="BorderDefaultBrush"  Color="{StaticResource Neutral700}"/>
+      <SolidColorBrush x:Key="TextPrimaryBrush"    Color="{StaticResource Neutral50}"/>
+      <SolidColorBrush x:Key="TextSecondaryBrush"  Color="{StaticResource Neutral300}"/>
+      <SolidColorBrush x:Key="TextMutedBrush"      Color="{StaticResource Neutral400}"/>
+      <SolidColorBrush x:Key="PrimaryBrush"        Color="{StaticResource Brand400}"/>
+      <SolidColorBrush x:Key="OnPrimaryBrush"      Color="{StaticResource Neutral950}"/>
+      <SolidColorBrush x:Key="AccentBrush"         Color="{StaticResource Accent400}"/>
+      <SolidColorBrush x:Key="OnAccentBrush"       Color="{StaticResource Neutral950}"/>
+      <SolidColorBrush x:Key="SuccessBrush"        Color="{StaticResource Success300}"/>
+      <SolidColorBrush x:Key="SuccessBgBrush"      Color="{StaticResource SuccessBgDark}"/>
+      <SolidColorBrush x:Key="WarningBrush"        Color="{StaticResource Warning300}"/>
+      <SolidColorBrush x:Key="WarningBgBrush"      Color="{StaticResource WarningBgDark}"/>
+      <SolidColorBrush x:Key="ErrorBrush"          Color="{StaticResource Error300}"/>
+      <SolidColorBrush x:Key="ErrorBgBrush"        Color="{StaticResource ErrorBgDark}"/>
+      <SolidColorBrush x:Key="InfoBrush"           Color="{StaticResource Info300}"/>
+      <SolidColorBrush x:Key="InfoBgBrush"         Color="{StaticResource InfoBgDark}"/>
+      <SolidColorBrush x:Key="FocusRingBrush"      Color="{StaticResource Brand300}"/>
+      <StaticResource  x:Key="SelectionControlColor" ResourceKey="Brand400"/>
+    </ResourceDictionary>
+
+  </ResourceDictionary.ThemeDictionaries>
+</ResourceDictionary>

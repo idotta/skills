@@ -1,0 +1,5 @@
+Original geometric check mark drawn for this starter.
+
+SPDX-License-Identifier: CC0-1.0
+The author dedicates this source icon to the public domain under CC0 1.0 Universal.
+https://creativecommons.org/publicdomain/zero/1.0/

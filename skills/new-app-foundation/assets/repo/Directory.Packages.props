@@ -1,0 +1,53 @@
+<Project>
+  <!-- Every version lives here. A pin that is not simply "current" carries a comment saying why,
+       so the next bump knows what to re-check. Renovate/Dependabot groups the routine bumps weekly. -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
+  </PropertyGroup>
+  <ItemGroup Label="UI">
+    <!-- One Avalonia version across every Avalonia.* package; a mixed set fails at XAML load. -->
+    <PackageVersion Include="Avalonia" Version="12.2.1" />
+    <PackageVersion Include="Avalonia.Desktop" Version="12.2.1" />
+    <PackageVersion Include="Avalonia.Themes.Fluent" Version="12.2.1" />
+    <PackageVersion Include="Avalonia.Fonts.Inter" Version="12.2.1" />
+    <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+  </ItemGroup>
+  <ItemGroup Label="Core">
+    <PackageVersion Include="ErrorOr" Version="2.1.1" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.Logging" Version="11.0.0" />
+  </ItemGroup>
+  <ItemGroup Label="Logging">
+    <PackageVersion Include="Serilog" Version="4.4.0" />
+    <PackageVersion Include="Serilog.Extensions.Logging" Version="11.0.0" />
+    <PackageVersion Include="Serilog.Sinks.File" Version="7.0.0" />
+    <PackageVersion Include="Serilog.Sinks.Debug" Version="3.0.0" />
+  </ItemGroup>
+  <ItemGroup Label="Development tooling (conditional references in DevTools.targets)">
+    <PackageVersion Include="HotAvalonia" Version="3.1.5" />
+    <PackageVersion Include="Avalonia.Markup.Xaml.Loader" Version="12.2.1" />
+    <PackageVersion Include="Chrome.DevTools.Avalonia" Version="0.1.0" />
+    <!-- Transitive pin: Chrome.DevTools.Avalonia 0.1.0 -> Microsoft.Data.Sqlite brings lib.e_sqlite3 2.1.11,
+         a high advisory (GHSA-2m69-gcr7-jv3q) that fails restore under NuGet audit. Drop with that package. -->
+    <PackageVersion Include="SQLitePCLRaw.lib.e_sqlite3" Version="3.53.3" />
+  </ItemGroup>
+  <ItemGroup Label="Build">
+    <PackageVersion Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="3.3.4" />
+  </ItemGroup>
+  <ItemGroup Label="Test">
+    <!-- Stay on the xunit.v3 version Avalonia.Headless.XUnit is built against; bump the two together. -->
+    <PackageVersion Include="xunit.v3.mtp-v2" Version="3.2.2" />
+    <PackageVersion Include="Avalonia.Headless.XUnit" Version="12.2.1" />
+    <PackageVersion Include="Microsoft.Extensions.TimeProvider.Testing" Version="11.0.1" />
+    <!-- Microsoft.Testing.* move as one set: the platform and its extensions must share a version.
+         Platform, MSBuild, Telemetry and TrxReport.Abstractions are transitive pins of xunit.v3.mtp-v2. -->
+    <PackageVersion Include="Microsoft.Testing.Platform" Version="2.5.3" />
+    <PackageVersion Include="Microsoft.Testing.Platform.MSBuild" Version="2.5.3" />
+    <PackageVersion Include="Microsoft.Testing.Extensions.Telemetry" Version="2.5.3" />
+    <PackageVersion Include="Microsoft.Testing.Extensions.TrxReport.Abstractions" Version="2.5.3" />
+    <PackageVersion Include="Microsoft.Testing.Extensions.CrashDump" Version="2.5.3" />
+    <PackageVersion Include="Microsoft.Testing.Extensions.HangDump" Version="2.5.3" />
+    <PackageVersion Include="Microsoft.Testing.Extensions.GitHubActionsReport" Version="2.5.3" />
+  </ItemGroup>
+</Project>
