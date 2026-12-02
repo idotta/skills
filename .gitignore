@@ -8,3 +8,5 @@ ui-current.json
 version-check.json
 skill-version-check.json
 __pycache__/
+backups/
+trash/
