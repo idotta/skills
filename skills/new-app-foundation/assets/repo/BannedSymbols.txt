@@ -1,0 +1,44 @@
+# Read by Microsoft.CodeAnalysis.BannedApiAnalyzers (RS0030) in the domain and protocol libraries; see Directory.Build.props.
+# Syntax: <DocumentationCommentId>;<message>. Tests use FakeTimeProvider and are not subject to this file.
+# A legitimate exception is a scoped #pragma warning disable RS0030 with a reason, never a line removed here.
+
+# Wall clocks: time is a port, so tests can move it.
+P:System.DateTime.Now;Use TimeProvider.GetLocalNow()
+P:System.DateTime.UtcNow;Use TimeProvider.GetUtcNow()
+P:System.DateTime.Today;Use TimeProvider.GetLocalNow().Date
+P:System.DateTimeOffset.Now;Use TimeProvider.GetLocalNow()
+P:System.DateTimeOffset.UtcNow;Use TimeProvider.GetUtcNow()
+T:System.Diagnostics.Stopwatch;Use TimeProvider.GetTimestamp() and TimeProvider.GetElapsedTime()
+
+# Sleeps and delays: wait on a signal, or delay through the provider so a fake clock can advance it.
+M:System.Threading.Thread.Sleep(System.Int32);Await a signal, or Task.Delay(TimeSpan, TimeProvider)
+M:System.Threading.Thread.Sleep(System.TimeSpan);Await a signal, or Task.Delay(TimeSpan, TimeProvider)
+M:System.Threading.Tasks.Task.Delay(System.Int32);Use Task.Delay(TimeSpan, TimeProvider)
+M:System.Threading.Tasks.Task.Delay(System.TimeSpan);Use Task.Delay(TimeSpan, TimeProvider)
+M:System.Threading.Tasks.Task.Delay(System.Int32,System.Threading.CancellationToken);Use Task.Delay(TimeSpan, TimeProvider, CancellationToken)
+M:System.Threading.Tasks.Task.Delay(System.TimeSpan,System.Threading.CancellationToken);Use Task.Delay(TimeSpan, TimeProvider, CancellationToken)
+
+# Timers: TimeProvider.CreateTimer returns an ITimer a fake clock can fire.
+T:System.Timers.Timer;Use TimeProvider.CreateTimer
+M:System.Threading.Timer.#ctor(System.Threading.TimerCallback);Use TimeProvider.CreateTimer
+M:System.Threading.Timer.#ctor(System.Threading.TimerCallback,System.Object,System.Int32,System.Int32);Use TimeProvider.CreateTimer
+M:System.Threading.Timer.#ctor(System.Threading.TimerCallback,System.Object,System.Int64,System.Int64);Use TimeProvider.CreateTimer
+M:System.Threading.Timer.#ctor(System.Threading.TimerCallback,System.Object,System.UInt32,System.UInt32);Use TimeProvider.CreateTimer
+M:System.Threading.Timer.#ctor(System.Threading.TimerCallback,System.Object,System.TimeSpan,System.TimeSpan);Use TimeProvider.CreateTimer
+
+# Blocking on tasks: deadlocks on the UI thread and hides the real wait from the test clock.
+M:System.Threading.Tasks.Task.Wait;Await the task
+M:System.Threading.Tasks.Task.Wait(System.Int32);Await the task
+M:System.Threading.Tasks.Task.Wait(System.TimeSpan);Await the task
+M:System.Threading.Tasks.Task.Wait(System.Threading.CancellationToken);Await the task
+M:System.Threading.Tasks.Task.Wait(System.Int32,System.Threading.CancellationToken);Await the task
+M:System.Threading.Tasks.Task.Wait(System.TimeSpan,System.Threading.CancellationToken);Await the task
+P:System.Threading.Tasks.Task`1.Result;Await the task
+M:System.Runtime.CompilerServices.TaskAwaiter.GetResult;Await the task
+M:System.Runtime.CompilerServices.TaskAwaiter`1.GetResult;Await the task
+
+# Process exit skips flushing logs and the store; return from Main or request shutdown from the host.
+M:System.Environment.Exit(System.Int32);Return an exit code from Main or shut down through the app lifetime
+
+# Console output: libraries log through ILogger. A CLI's single output helper suppresses RS0030 with a reason.
+T:System.Console;Use ILogger (libraries) or the CLI's output helper

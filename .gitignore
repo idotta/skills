@@ -1,2 +1,12 @@
 .DS_Store
 config.yaml
+logs/
+ui/
+ui.log
+ui-*.pid
+ui-current.json
+version-check.json
+skill-version-check.json
+__pycache__/
+backups/
+trash/

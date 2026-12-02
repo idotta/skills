@@ -1,0 +1,59 @@
+<!-- Raw ramps: the only place a hex value is written. Views never use these keys; they use the semantic
+     keys in Theme.axaml. TODO(app): replace the ramps with the brand's, then re-run ThemeTokenTests
+     (contrast) before anything else. -->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!-- Brand (primary actions, focus, selection) -->
+  <Color x:Key="Brand50">#EEF4FB</Color>
+  <Color x:Key="Brand100">#D7E5F5</Color>
+  <Color x:Key="Brand200">#AECBEB</Color>
+  <Color x:Key="Brand300">#7EAADD</Color>
+  <Color x:Key="Brand400">#4F87CC</Color>
+  <Color x:Key="Brand500">#2D69B5</Color>
+  <Color x:Key="Brand600">#1F5496</Color>
+  <Color x:Key="Brand700">#194379</Color>
+  <Color x:Key="Brand800">#14355F</Color>
+  <Color x:Key="Brand900">#0F2847</Color>
+  <Color x:Key="Brand950">#0A1A2F</Color>
+
+  <!-- Accent (highlights, the "active" marker) -->
+  <Color x:Key="Accent100">#C7EDE8</Color>
+  <Color x:Key="Accent300">#5CC3B7</Color>
+  <Color x:Key="Accent400">#2FA899</Color>
+  <Color x:Key="Accent600">#136F65</Color>
+  <Color x:Key="Accent800">#0D443E</Color>
+
+  <!-- Neutral -->
+  <Color x:Key="Neutral0">#FFFFFF</Color>
+  <Color x:Key="Neutral50">#F7F8FA</Color>
+  <Color x:Key="Neutral100">#EEF0F3</Color>
+  <Color x:Key="Neutral200">#DDE1E7</Color>
+  <Color x:Key="Neutral300">#C2C8D1</Color>
+  <Color x:Key="Neutral400">#8F98A6</Color>
+  <Color x:Key="Neutral500">#69727F</Color>
+  <Color x:Key="Neutral600">#4D5562</Color>
+  <Color x:Key="Neutral700">#383F4A</Color>
+  <Color x:Key="Neutral800">#252B33</Color>
+  <Color x:Key="Neutral900">#171B21</Color>
+  <Color x:Key="Neutral950">#0D1014</Color>
+
+  <!-- Status: 500 is text/icon on light, 300 on dark; Bg* are the soft fills behind them. -->
+  <Color x:Key="Success500">#1A7148</Color>
+  <Color x:Key="Success300">#6CC69A</Color>
+  <Color x:Key="SuccessBgLight">#E6F4ED</Color>
+  <Color x:Key="SuccessBgDark">#10291E</Color>
+  <Color x:Key="Warning500">#9A5A08</Color>
+  <Color x:Key="Warning300">#F0B457</Color>
+  <Color x:Key="WarningBgLight">#FDF3E3</Color>
+  <Color x:Key="WarningBgDark">#33260F</Color>
+  <Color x:Key="Error500">#B3261E</Color>
+  <Color x:Key="Error300">#F2A49C</Color>
+  <Color x:Key="ErrorBgLight">#FBEAE8</Color>
+  <Color x:Key="ErrorBgDark">#33181A</Color>
+  <Color x:Key="Info500">#2563A8</Color>
+  <Color x:Key="Info300">#8DB6E6</Color>
+  <Color x:Key="InfoBgLight">#E9F0F8</Color>
+  <Color x:Key="InfoBgDark">#0E2438</Color>
+
+</ResourceDictionary>

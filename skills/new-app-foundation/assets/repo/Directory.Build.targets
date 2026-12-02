@@ -1,0 +1,22 @@
+<Project>
+
+  <!-- Second warnings-as-errors layer. TreatWarningsAsErrors covers Roslyn only; warnings raised by MSBuild
+       tasks (Avalonia's XAML compiler AVLN*, NuGet NU*) pass through it. MSBuildTreatWarningsAsErrors sees
+       those, and it outranks WarningsNotAsErrors, so its exemption list must contain the Roslyn one. It is
+       derived here rather than copied, so removing a code from WarningsNotAsErrors locks it in at both
+       layers with one edit. This is a .targets file so project-local additions are already included.
+       The only codes added here are environmental, not debt: MSB3026/MSB3061 are copy/delete retries
+       while a running app or test host holds a file; the exhausted retry is already an error (MSB3027). -->
+  <PropertyGroup Condition="'$(MSBuildProjectExtension)' == '.csproj'">
+    <MSBuildTreatWarningsAsErrors>true</MSBuildTreatWarningsAsErrors>
+    <MSBuildWarningsNotAsErrors>$(MSBuildWarningsNotAsErrors);$(WarningsNotAsErrors);MSB3026;MSB3061</MSBuildWarningsNotAsErrors>
+  </PropertyGroup>
+
+  <!-- Hang and crash dumps for the gate's test step, and annotations on GitHub Actions. -->
+  <ItemGroup Condition="'@(PackageReference->WithMetadataValue('Identity', 'xunit.v3.mtp-v2'))' != ''">
+    <PackageReference Include="Microsoft.Testing.Extensions.CrashDump" />
+    <PackageReference Include="Microsoft.Testing.Extensions.HangDump" />
+    <PackageReference Include="Microsoft.Testing.Extensions.GitHubActionsReport" />
+  </ItemGroup>
+
+</Project>

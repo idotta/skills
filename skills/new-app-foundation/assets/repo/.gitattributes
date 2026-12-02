@@ -1,0 +1,26 @@
+# One line ending everywhere; .editorconfig agrees (end_of_line = lf), so format verifiers pass on any OS.
+* text=auto eol=lf
+
+# cmd.exe misparses LF batch files (labels and goto break).
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+*.cs     text diff=csharp
+*.axaml  text diff=html
+*.xaml   text diff=html
+*.csproj text diff=html
+*.props  text diff=html
+*.targets text diff=html
+*.md     text diff=markdown
+*.ps1    text
+*.sh     text
+
+*.png  binary
+*.jpg  binary
+*.ico  binary
+*.ttf  binary
+*.otf  binary
+*.woff2 binary
+*.docx binary
+*.pdf  binary
+*.zip  binary

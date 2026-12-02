@@ -1,0 +1,13 @@
+{
+  "Home": {
+    "Title": "Inicio",
+    "Count": "Elementos: {0:N0}"
+  },
+  "Common": {
+    "Save": "Guardar"
+  },
+  "Errors": {
+    "NameRequired": "Escriba un nombre.",
+    "NameTooLong": "El nombre puede tener hasta {0:N0} caracteres."
+  }
+}

@@ -17,6 +17,11 @@ The machine is shared, so heavy commands go through `scripts/heavy.sh` (next to 
 `HEAVY_SLOTS` (default: the number in `~/.herdr/worktrees/<repo>/slots`, else 2) running at once across every worktree of the repo, using locks in
 `~/.herdr/worktrees/<repo>/`.
 
+On Windows (Git Bash has no `flock`, `setsid` or `fuser`) use `scripts/heavy.ps1` from PowerShell instead:
+`& "$HOME\.claude\skills\worker-herd\scripts\heavy.ps1" [-All] [-Deadline 30m] -- <command...>`. Its slots are named
+mutexes (released when the holder dies, never inherited by MSBuild nodes); `heavy.<i>.owner` in the lock folder names
+the holder, in place of `fuser`.
+
 ```bash
 H=~/.claude/skills/worker-herd/scripts/heavy.sh
 $H --deadline 30m -- dotnet build                                     # build, full suite, lint, e2e: one slot

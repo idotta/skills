@@ -1,0 +1,45 @@
+<Project>
+  <PropertyGroup>
+    <PublishChannel Condition="'$(PublishChannel)' == ''">Production</PublishChannel>
+    <UiDriver Condition="'$(UiDriver)' == '' And '$(Configuration)' == 'Debug'">true</UiDriver>
+    <UiHotReload Condition="'$(UiHotReload)' == '' And '$(Configuration)' == 'Debug'">true</UiHotReload>
+    <DefineConstants Condition="'$(UiDriver)' == 'true'">$(DefineConstants);UIDRIVER</DefineConstants>
+    <DefineConstants Condition="'$(Simulator)' == 'true'">$(DefineConstants);SIMULATOR</DefineConstants>
+    <DefineConstants Condition="'$(UiHotReload)' == 'true'">$(DefineConstants);UIHOTRELOAD</DefineConstants>
+    <HotAvalonia Condition="'$(UiHotReload)' == 'true'">enable</HotAvalonia>
+    <TelemetryEnvironment Condition="'$(TelemetryEnvironment)' == '' And '$(PublishChannel)' == 'QA'">qa</TelemetryEnvironment>
+    <TelemetryEnvironment Condition="'$(TelemetryEnvironment)' == '' And '$(Configuration)' == 'Release' And '$(UiDriver)' != 'true' And '$(Simulator)' != 'true' And '$(UiHotReload)' != 'true'">production</TelemetryEnvironment>
+    <TelemetryEnvironment Condition="'$(TelemetryEnvironment)' == ''">development</TelemetryEnvironment>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(UiDriver)' == 'true'">
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Chrome.DevTools.Avalonia" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(UiHotReload)' == 'true'">
+    <PackageReference Include="HotAvalonia" PrivateAssets="All" />
+    <PackageReference Include="Avalonia.Markup.Xaml.Loader" />
+  </ItemGroup>
+  <ItemGroup>
+    <AssemblyMetadata Include="TelemetryEnvironment" Value="$(TelemetryEnvironment)" />
+  </ItemGroup>
+  <Target Name="ValidateToolingSettings" BeforeTargets="CoreCompile;PrepareForPublish">
+    <Error Condition="'$(PublishChannel)' != 'Production' And '$(PublishChannel)' != 'QA'"
+           Text="PublishChannel must be Production or QA." />
+    <Error Condition="'$(TelemetryEnvironment)' != 'development' And '$(TelemetryEnvironment)' != 'qa' And '$(TelemetryEnvironment)' != 'production'"
+           Text="Unknown TelemetryEnvironment." />
+    <Error Condition="'$(TelemetryEnvironment)' == 'production' And ('$(UiDriver)' == 'true' Or '$(Simulator)' == 'true' Or '$(UiHotReload)' == 'true')"
+           Text="Instrumented builds cannot declare production telemetry." />
+  </Target>
+  <Target Name="ValidateToolingPublish" BeforeTargets="PrepareForPublish">
+    <Error Condition="'$(UiHotReload)' == 'true' Or '$(HotAvalonia)' == 'enable'" Text="Markup reload is for local builds only." />
+    <Error Condition="('$(UiDriver)' == 'true' Or '$(Simulator)' == 'true') And ('$(ShipBuild)' == 'true' Or '$(PublishChannel)' != 'QA' Or '$(PublishAot)' == 'true' Or '$(PublishTrimmed)' == 'true')"
+           Text="Instrumented publishes require an explicit QA channel and an untrimmed JIT runtime." />
+  </Target>
+  <Target Name="VerifyPublishedToolingInventory" AfterTargets="Publish" Condition="'$(PublishChannel)' == 'Production'">
+    <ItemGroup>
+      <_LeakedTooling Include="$(PublishDir)**/Avalonia.Diagnostics.Cdp.dll;$(PublishDir)**/Chrome.DevTools.*.dll;$(PublishDir)**/HotAvalonia*.dll;$(PublishDir)**/Avalonia.Markup.Xaml.Loader.dll" />
+    </ItemGroup>
+    <Error Condition="'@(_LeakedTooling)' != ''" Text="Production payload contains development instrumentation: @(_LeakedTooling)." />
+  </Target>
+</Project>

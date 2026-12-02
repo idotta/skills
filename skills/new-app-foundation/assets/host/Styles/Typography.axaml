@@ -1,0 +1,61 @@
+<!-- Fonts and the type ramp. Include with StyleInclude (this file holds styles as well as resources), and
+     call .WithInterFont() in BuildAvaloniaApp so the fonts:Inter collection is registered.
+     Text uses a class (<TextBlock Classes="title"/>), never a literal FontSize. -->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <Styles.Resources>
+    <ResourceDictionary>
+      <!-- Embedded, so the app looks the same on a machine without the font installed. -->
+      <FontFamily x:Key="AppFontFamily">fonts:Inter#Inter</FontFamily>
+      <!-- If stable numeric metrics are required, embed a licensed mono font (AvaloniaResource Include="Assets\Fonts\*") and name its internal
+           family after '#'; the family name, not the file name. -->
+      <FontFamily x:Key="MonoFontFamily">Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, monospace</FontFamily>
+
+      <x:Double x:Key="FontSizeCaption">12</x:Double>
+      <x:Double x:Key="FontSizeBody">14</x:Double>
+      <x:Double x:Key="FontSizeBodyLarge">16</x:Double>
+      <x:Double x:Key="FontSizeSubtitle">18</x:Double>
+      <x:Double x:Key="FontSizeTitle">22</x:Double>
+      <x:Double x:Key="FontSizeDisplay">28</x:Double>
+    </ResourceDictionary>
+  </Styles.Resources>
+
+  <!-- FontFamily and FontSize inherit, so setting them on the window reaches every control that does not
+       set its own. -->
+  <Style Selector="Window">
+    <Setter Property="FontFamily" Value="{DynamicResource AppFontFamily}"/>
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}"/>
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+    <Setter Property="Background" Value="{DynamicResource BackgroundBrush}"/>
+  </Style>
+
+  <Style Selector="TextBlock.caption">
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeCaption}"/>
+    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+  </Style>
+  <Style Selector="TextBlock.bodyLarge">
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeBodyLarge}"/>
+  </Style>
+  <Style Selector="TextBlock.subtitle">
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeSubtitle}"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+  </Style>
+  <Style Selector="TextBlock.title">
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeTitle}"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+  </Style>
+  <Style Selector="TextBlock.display">
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeDisplay}"/>
+    <Setter Property="FontWeight" Value="Bold"/>
+  </Style>
+  <!-- :is() so SelectableTextBlock (a TextBlock subclass) matches too. -->
+  <Style Selector=":is(TextBlock).mono">
+    <Setter Property="FontFamily" Value="{DynamicResource MonoFontFamily}"/>
+    <!-- Tabular digits keep columns of numbers aligned. -->
+    <Setter Property="FontFeatures" Value="+tnum"/>
+  </Style>
+  <Style Selector="TextBox.mono">
+    <Setter Property="FontFamily" Value="{DynamicResource MonoFontFamily}"/>
+  </Style>
+</Styles>

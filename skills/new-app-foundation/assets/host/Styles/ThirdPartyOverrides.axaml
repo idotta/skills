@@ -1,0 +1,45 @@
+<!-- Re-tints Fluent by overriding the leaf keys its templates look up with DynamicResource: no retemplating,
+     so a package bump keeps working until Fluent renames a key. One file per third-party library; each
+     re-tinted control family gets a render test so a renamed key fails a test instead of reverting silently.
+     Include after Theme.axaml. -->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!-- TODO(app): assembly name in the URI. -->
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceInclude Source="avares://App.Host/Styles/Palette.axaml"/>
+  </ResourceDictionary.MergedDictionaries>
+
+  <!-- Fluent derives focus, selection and accent fills from SystemAccentColor and its shade steps. -->
+  <StaticResource x:Key="SystemAccentColor"       ResourceKey="Brand500"/>
+  <StaticResource x:Key="SystemAccentColorDark1"  ResourceKey="Brand600"/>
+  <StaticResource x:Key="SystemAccentColorDark2"  ResourceKey="Brand700"/>
+  <StaticResource x:Key="SystemAccentColorDark3"  ResourceKey="Brand800"/>
+  <StaticResource x:Key="SystemAccentColorLight1" ResourceKey="Brand400"/>
+  <StaticResource x:Key="SystemAccentColorLight2" ResourceKey="Brand300"/>
+  <StaticResource x:Key="SystemAccentColorLight3" ResourceKey="Brand200"/>
+
+  <!-- CheckBox checked and indeterminate box. SelectionControlColor is per theme (Theme.axaml), hence
+       DynamicResource; unchecked and disabled states keep the Fluent defaults. -->
+  <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillChecked"                  Color="{DynamicResource SelectionControlColor}"/>
+  <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver"       Color="{DynamicResource SelectionControlColor}"/>
+  <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPressed"           Color="{DynamicResource SelectionControlColor}"/>
+  <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillIndeterminate"            Color="{DynamicResource SelectionControlColor}"/>
+  <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillIndeterminatePointerOver" Color="{DynamicResource SelectionControlColor}"/>
+  <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillIndeterminatePressed"     Color="{DynamicResource SelectionControlColor}"/>
+  <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeChecked"                Color="{DynamicResource SelectionControlColor}"/>
+  <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPointerOver"     Color="{DynamicResource SelectionControlColor}"/>
+  <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPressed"         Color="{DynamicResource SelectionControlColor}"/>
+
+  <!-- RadioButton checked ring and dot. -->
+  <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedStroke"            Color="{DynamicResource SelectionControlColor}"/>
+  <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedStrokePointerOver" Color="{DynamicResource SelectionControlColor}"/>
+  <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedStrokePressed"     Color="{DynamicResource SelectionControlColor}"/>
+  <SolidColorBrush x:Key="RadioButtonCheckGlyphFill"                       Color="{DynamicResource SelectionControlColor}"/>
+  <SolidColorBrush x:Key="RadioButtonCheckGlyphFillPointerOver"            Color="{DynamicResource SelectionControlColor}"/>
+  <SolidColorBrush x:Key="RadioButtonCheckGlyphFillPressed"                Color="{DynamicResource SelectionControlColor}"/>
+
+  <!-- TODO(app): ToggleSwitch, Slider, ProgressBar, ... as needed: find the key in the Fluent template
+       source for the pinned Avalonia version, override it here, add its render test. -->
+
+</ResourceDictionary>

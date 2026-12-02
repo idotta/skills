@@ -1,0 +1,16 @@
+# The gates: a change that loosens one needs an owner's review, not an honour checkbox.
+# TODO(app): replace the team with a real one that has write access; GitHub ignores unknown owners.
+# Place this file at .github/CODEOWNERS or the repo root.
+
+**/ArchitectureTests.cs     @TODO-org/gate-owners
+.editorconfig               @TODO-org/gate-owners
+Directory.Build.props       @TODO-org/gate-owners
+Directory.Build.targets     @TODO-org/gate-owners
+Directory.Packages.props    @TODO-org/gate-owners
+BannedSymbols.txt           @TODO-org/gate-owners
+global.json                 @TODO-org/gate-owners
+nuget.config                @TODO-org/gate-owners
+.github/**                  @TODO-org/gate-owners
+AGENTS.md                   @TODO-org/gate-owners
+scripts/gate.ps1            @TODO-org/gate-owners
+scripts/docs-lint.ps1       @TODO-org/gate-owners

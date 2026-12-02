@@ -11,6 +11,19 @@
       "tracked": true,
       "branch": "main"
     },
+    "herdr": {
+      "source": "github.com/herdrdev/herdr/skills/herdr",
+      "type": "github-subdir",
+      "installed_at": "2026-12-01T22:12:04.2731288-03:00",
+      "repo_url": "https://github.com/herdrdev/herdr.git",
+      "subdir": "skills/herdr",
+      "version": "e8d7d97",
+      "tree_hash": "2be0d86d481d1bb29c62e11ef37b78d27d01b478",
+      "commit": "e8d7d9705a7a2c89cef4dd42079379f05685af87",
+      "file_hashes": {
+        "SKILL.md": "sha256:fbd9d502767f7dff29c211505a0bd9ba34e980ed4cc456247e2adc1642883984"
+      }
+    },
     "skillshare": {
       "source": "github.com/runkids/skillshare/skills/skillshare",
       "type": "github-subdir",
@@ -40,6 +53,20 @@
         "references/targets.md": "sha256:f0b2db33056ee697402b3fbcc172379ab25490751237d0159168a56d6778613f",
         "references/trash.md": "sha256:2c708df8e50b415b51713bddfbdb8ea95620e35ed49110946fcfcd0047c66945",
         "scripts/run.sh": "sha256:e434ebdb7d3ae0b37c00ddc36687bc975da9e766b8cb863f9aed9a624ebbdfa9"
+      }
+    },
+    "typesafe-ai": {
+      "source": "github.com/typesafe-ai/skills/skills/typesafe-ai",
+      "type": "github-subdir",
+      "installed_at": "2026-12-01T22:12:06.9147297-03:00",
+      "repo_url": "https://github.com/typesafe-ai/skills.git",
+      "subdir": "skills/typesafe-ai",
+      "version": "302eea6",
+      "tree_hash": "1d7aa7574f194619b5189d96c6f79bdd4cc452f2",
+      "commit": "302eea662c54bca6730873fe245bec1d69ebc23d",
+      "file_hashes": {
+        "LICENSE": "sha256:0263f48022acba5ef61b8ae8248486b12841d2f3c6f7bdd9ecf321948ae0fb12",
+        "SKILL.md": "sha256:f514998712a1fa13663de7e3c2bd562144ad4bf74b32945aaf74f73b81392800"
       }
     }
   }
