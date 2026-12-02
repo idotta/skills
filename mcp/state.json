@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "entries": {
+    "129ba117c4c9e7518d7ecf52488ec5a31dd9b41389e8e3fe4b1a0593cb563861": {
+      "owner": "C:\\Users\\iurid\\AppData\\Roaming\\skillshare\\config.yaml",
+      "target": "claude",
+      "path": "C:\\Users\\iurid\\.claude.json",
+      "name": "avalonia-docs",
+      "hash": "045c1d58d09d02e493fc86c299720b4d49ab93b12e8f91f6c120af527cd19a3c",
+      "root": ""
+    },
+    "5274f9b202fb71b6a2a95bbf9420363566a02c5412acdb0309e28fc08935cf21": {
+      "owner": "C:\\Users\\iurid\\AppData\\Roaming\\skillshare\\config.yaml",
+      "target": "claude",
+      "path": "C:\\Users\\iurid\\.claude.json",
+      "name": "rea",
+      "hash": "840002688435b72a3fd8f7dade75172b8f418db327d59f637c563fa2e31f5e28",
+      "root": ""
+    },
+    "a6414b6bacbbc1c3f7a2defd2572797d3ab65a4bb07f6a15a41e9365dc76051c": {
+      "owner": "C:\\Users\\iurid\\AppData\\Roaming\\skillshare\\config.yaml",
+      "target": "codex",
+      "path": "C:\\Users\\iurid\\.codex\\config.toml",
+      "name": "avalonia-docs",
+      "hash": "045c1d58d09d02e493fc86c299720b4d49ab93b12e8f91f6c120af527cd19a3c",
+      "root": ""
+    },
+    "d682402bd8696d736a7347eb739fbd99efa501430801eaadaaec4790c6915d27": {
+      "owner": "C:\\Users\\iurid\\AppData\\Roaming\\skillshare\\config.yaml",
+      "target": "codex",
+      "path": "C:\\Users\\iurid\\.codex\\config.toml",
+      "name": "rea",
+      "hash": "840002688435b72a3fd8f7dade75172b8f418db327d59f637c563fa2e31f5e28",
+      "root": ""
+    }
+  }
+}
