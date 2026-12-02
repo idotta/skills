@@ -14,7 +14,7 @@ You are the coordinator: workers write the code, you brief, unblock, review and 
 ## Heavy work takes a slot
 
 The machine is shared, so heavy commands go through `scripts/heavy.sh` (next to this file). It keeps at most
-`HEAVY_SLOTS` (default 2) running at once across every worktree of the repo, using locks in
+`HEAVY_SLOTS` (default: the number in `~/.herdr/worktrees/<repo>/slots`, else 2) running at once across every worktree of the repo, using locks in
 `~/.herdr/worktrees/<repo>/`.
 
 ```bash
