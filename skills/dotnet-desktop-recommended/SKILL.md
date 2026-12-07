@@ -1,19 +1,19 @@
 ---
 name: dotnet-desktop-recommended
-description: Use when building .NET 10 / C# 14 desktop apps — Avalonia (cross-platform, primary), also WPF and WinUI 3; MVVM with ReactiveUI or CommunityToolkit.Mvvm; UI-thread/Dispatcher marshalling, async in UI, Generic Host + DI in a desktop shell, compiled bindings, Avalonia 12.2+ performance (property generator, render-thread drawing, platform opt-ins), native interop (P/Invoke, LibraryImport), packaging/deployment (self-contained, single-file, NativeAOT, Velopack, MSIX); when seeing async-void misuse, UI-thread blocking, or event-handler memory leaks
+description: Use when building .NET 11 / C# 15 desktop apps — Avalonia (cross-platform, primary), also WPF and WinUI 3; MVVM with ReactiveUI or CommunityToolkit.Mvvm; UI-thread/Dispatcher marshalling, async in UI, Generic Host + DI in a desktop shell, compiled bindings, Avalonia 12.2+ performance (property generator, render-thread drawing, platform opt-ins), native interop (P/Invoke, LibraryImport), packaging/deployment (self-contained, single-file, NativeAOT, Velopack, MSIX); when seeing async-void misuse, UI-thread blocking, or event-handler memory leaks
 ---
 
-# .NET 10 & C# 14 Desktop Best Practices
+# .NET 11 & C# 15 Desktop Best Practices
 
-.NET 10 (LTS, Nov 2025) with C# 14 for **desktop** apps. **Avalonia-primary** — cross-platform (Windows/macOS/Linux/mobile/browser), the most modern and complete option today. Patterns also map to WPF and WinUI 3 (Windows-only); differences called out inline. Covers MVVM, UI-thread discipline, Generic Host in a desktop shell, native interop, and packaging — **not** ASP.NET/web (see `dotnet-recommended`).
+.NET 11 (STS, Nov 2026) with C# 15 (C# 14 features still apply) for **desktop** apps. **Avalonia-primary** — cross-platform (Windows/macOS/Linux/mobile/browser), the most modern and complete option today. Patterns also map to WPF and WinUI 3 (Windows-only); differences called out inline. Covers MVVM, UI-thread discipline, Generic Host in a desktop shell, native interop, and packaging — **not** ASP.NET/web (see `dotnet-recommended`).
 
-**Official docs:** [.NET 10](https://learn.microsoft.com/en-us/dotnet/core/whats-new/dotnet-10/overview) | [C# 14](https://learn.microsoft.com/en-us/dotnet/csharp/whats-new/csharp-14) | [Avalonia](https://docs.avaloniaui.net/) | [ReactiveUI](https://www.reactiveui.net/) | [CommunityToolkit.Mvvm](https://learn.microsoft.com/en-us/dotnet/communitytoolkit/mvvm/) | [WPF](https://learn.microsoft.com/en-us/dotnet/desktop/wpf/)
+**Official docs:** [.NET 11](https://learn.microsoft.com/en-us/dotnet/core/whats-new/dotnet-11/overview) | [C# 15](https://learn.microsoft.com/en-us/dotnet/csharp/whats-new/csharp-15) | [C# 14](https://learn.microsoft.com/en-us/dotnet/csharp/whats-new/csharp-14) | [Avalonia](https://docs.avaloniaui.net/) | [ReactiveUI](https://www.reactiveui.net/) | [CommunityToolkit.Mvvm](https://learn.microsoft.com/en-us/dotnet/communitytoolkit/mvvm/) | [WPF](https://learn.microsoft.com/en-us/dotnet/desktop/wpf/)
 
 ## Detail Files
 
 | File | Topics |
 |------|--------|
-| [csharp.md](csharp.md) | C# 14: extension blocks, `field` keyword, null-conditional assignment |
+| [csharp.md](csharp.md) | C# 15: union types, `closed` hierarchies, collection `with(...)` arguments, labeled `break`/`continue`, extension indexers; C# 14: extension blocks, `field`, null-conditional assignment |
 | [mvvm.md](mvvm.md) | ReactiveUI + CommunityToolkit.Mvvm source-gen, compiled bindings, commands, messenger, validation |
 | [performance.md](performance.md) | Avalonia 12.2+: property generator, typed bindings, render-thread drawing, FlexPanel/TableView, platform opt-ins to measure |
 | [threading.md](threading.md) | `Dispatcher.UIThread` marshalling, async in UI, `IProgress<T>`, background work, cancellation |
@@ -34,8 +34,7 @@ description: Use when building .NET 10 / C# 14 desktop apps — Avalonia (cross-
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>            <!-- WinExe avoids a console window on Windows; fine on all OSes -->
-    <TargetFramework>net10.0</TargetFramework>  <!-- cross-platform: NOT net10.0-windows -->
-    <LangVersion>14</LangVersion>
+    <TargetFramework>net11.0</TargetFramework>  <!-- cross-platform: NOT net11.0-windows; C# 15 by default -->
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
@@ -49,7 +48,7 @@ description: Use when building .NET 10 / C# 14 desktop apps — Avalonia (cross-
 </Project>
 ```
 
-> **WPF/WinUI:** use `<TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>` with `<UseWPF>true</UseWPF>` / `<UseWinUI>true</UseWinUI>`. Those are Windows-only; prefer Avalonia unless you specifically need a Windows-native stack.
+> **WPF/WinUI:** use `<TargetFramework>net11.0-windows10.0.19041.0</TargetFramework>` with `<UseWPF>true</UseWPF>` / `<UseWinUI>true</UseWinUI>`. Those are Windows-only; prefer Avalonia unless you specifically need a Windows-native stack.
 
 ### Bootstrap: Generic Host (DI + config + logging) wired into Avalonia
 
@@ -189,6 +188,7 @@ digraph {
 | Long work | `await Task.Run(...)` off the UI thread | Blocking the UI thread |
 | Extension members | C# 14 `extension<T>()` blocks | Traditional `this` extension methods |
 | Property validation | C# 14 `field` keyword | Manual backing fields |
+| "One of these" values | C# 15 `union` / `closed` base + exhaustive `switch` | `Kind` enum + casts, `object` type-tests |
 | P/Invoke | `[LibraryImport]` source-gen | `[DllImport]` for new code |
 | Options validation | `.ValidateOnStart()` | Missing validation |
 | HTTP resilience | `AddStandardResilienceHandler()` | Manual Polly config |
@@ -200,7 +200,7 @@ digraph {
 
 ```
 ┌──────────────────────────────────────────────────────────────────┐
-│         .NET 10 / C# 14 DESKTOP PATTERNS (Avalonia)              │
+│         .NET 11 / C# 15 DESKTOP PATTERNS (Avalonia)              │
 ├──────────────────────────────────────────────────────────────────┤
 │ OBSERVABLE PROP (ReactiveUI):                                    │
 │   [Reactive] public partial string Name { get; set; }           │
@@ -255,7 +255,7 @@ dotnet format style analyzers       # run only the code-style / analyzer passes
 | Timer invalidating visuals every frame | Render-thread custom visual; let the idle render loop sleep |
 | `+=` event without `-=` | Unsubscribe on dispose / weak events → leaks |
 | `new HttpClient()` per call | Inject typed `HttpClient` |
-| `net10.0-windows` for a cross-platform app | `net10.0` |
+| `net11.0-windows` for a cross-platform app | `net11.0` |
 | `DateTime.Now` | `DateTime.UtcNow` |
 | `[DllImport]` in new code | `[LibraryImport]` source-gen |
 

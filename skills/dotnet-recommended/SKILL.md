@@ -1,6 +1,6 @@
 ---
 name: dotnet-recommended
-description: House conventions for .NET 10 / C# 14 work — library choices, minimal API and module layout, testing, and the build loop. Use when writing or changing .NET code.
+description: House conventions for .NET 11 / C# 15 work — library choices, minimal API and module layout, testing, and the build loop. Use when writing or changing .NET code.
 ---
 
 # .NET conventions
@@ -15,7 +15,7 @@ These are choices, not general .NET advice. In an existing codebase, its convent
 ## Code
 
 - No backwards compatibility: remove deprecated paths, don't add fallbacks or defensive checks that hide bugs. Fix root causes.
-- New code may use C# 14 (extension blocks, `field`, `?.` assignment). Don't rewrite existing code to adopt them.
+- New code may use C# 15 (union types, `closed` hierarchies, collection expression `with(...)` arguments, labeled `break`/`continue`, extension indexers) and C# 14 (extension blocks, `field`, `?.` assignment) features. Not the C# 15 memory-safety rules, which are preview. Don't rewrite existing code to adopt them.
 - `DateTime.UtcNow`, never `DateTime.Now`.
 
 ## APIs

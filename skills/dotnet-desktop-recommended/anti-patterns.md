@@ -16,7 +16,7 @@
 | `new HttpClient()` per call | Inject a typed `HttpClient` |
 | `[DllImport]` (new code) | `[LibraryImport]` source-gen |
 | Raw `nint` handle | `SafeHandle` |
-| `net10.0-windows` for cross-platform app | `net10.0` |
+| `net11.0-windows` for cross-platform app | `net11.0` |
 | `DateTime.Now` | `DateTime.UtcNow` |
 | Manual `INotifyPropertyChanged` | `[Reactive]` / `[ObservableProperty]` |
 
