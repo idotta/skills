@@ -8,9 +8,10 @@ packages and source; the release blog paraphrases, so trust the API docs over it
 
 ### Declare properties with the property generator (12.2)
 
-On by default (`AvaloniaPropertyGeneratorIsEnabled`), C# 13+, namespace `Avalonia`. It emits the same registration
-you would write, so the gain is fewer hand-written mistakes (wrong owner, name typo, accessor mismatch), not speed.
-Treat a hand-written `AvaloniaProperty.Register*` as a review finding.
+On by default (`AvaloniaPropertyGeneratorIsEnabled`), namespace `Avalonia`. Needs C# 13 or later (else error
+AVP2007); on C# 14 a direct property is backed by `field`, on C# 13 by a generated `_camelCase` field. It emits the
+same registration you would write, so the gain is fewer hand-written mistakes (wrong owner, name typo, accessor
+mismatch), not speed. Treat a hand-written `AvaloniaProperty.Register*` or `AddOwner` as a review finding.
 
 ```csharp
 public partial class Gauge : Control
@@ -31,10 +32,18 @@ public static partial class Caption
 }
 ```
 
-- Arguments: `DefaultValue` (compile-time constant only, otherwise `XProperty.OverrideDefaultValue(...)` in a static
-  ctor), `DefaultBindingMode`, `Inherits`, `EnableDataValidation`, `ValidateMethodName` (`static bool M(T)`),
-  `CoerceMethodName` (`static T M(AvaloniaObject, T)`), `AddOwnerFrom = typeof(Base)` to re-own. Direct properties
-  take `UnsetValue` and get their initial value from the initializer.
+- Arguments differ per attribute:
+
+  | Argument | Styled | Attached | Direct |
+  |---|---|---|---|
+  | `AddOwnerFrom = typeof(Base)` (re-own instead of `AddOwner`) | ✓ | ✓ | ✓ |
+  | `DefaultBindingMode` | ✓ | ✓ | ✓ |
+  | `DefaultValue` (compile-time constant; else `XProperty.OverrideDefaultValue(...)` in a static ctor) | ✓ | ✓ | |
+  | `Inherits` (not with `AddOwnerFrom`) | ✓ | ✓ | |
+  | `ValidateMethodName` (`static bool M(T)`, not with `AddOwnerFrom`) | ✓ | ✓ | |
+  | `CoerceMethodName` (`static T M(AvaloniaObject, T)`) | ✓ | ✓ | |
+  | `EnableDataValidation` | ✓ | | ✓ |
+  | `UnsetValue` (value after `ClearValue`; the initial value comes from the initializer) | | | ✓ |
 - There is **no changed-callback argument**: override `OnPropertyChanged` or use `XProperty.Changed.AddClassHandler`.
 - The generator registers through `AvaloniaProperty.Register*` in generated code, and Roslyn's banned-API analyzer
   (RS0030) checks generated code too, while `.editorconfig` sections don't reach generated files. To enforce the
@@ -132,8 +141,8 @@ latency, memory per window and CPU, compared against the default on the same bui
 
 | Option | Since | What it does / costs | Where |
 |---|---|---|---|
-| `Win32PlatformOptions.UseCompositionSwapChain = true` | 12.2 | DXGI flip-model swapchain: lower latency, independent flip when fullscreen. Costs two full-size buffers per window and looser sync during interactive resize (WinUI path). `null` = framework decides (off today) | Windows |
-| `X11PlatformOptions.UseXShmFramebuffer = true` | 12.2 | MIT-SHM framebuffer transfer for **software rendering only** (32-bit visual). 12.2.1 creates the segments with mode 0777 (any local account can read the window's pixels) and only probes that the extension exists (remote X not handled) | Linux X11 |
+| `Win32PlatformOptions.UseCompositionSwapChain = true` | 12.2 | Only when `CompositionMode` resolves to `WinUIComposition` or `DirectComposition` (the defaults; no effect on `RedirectionSurface`). DXGI flip-model swapchain: lower latency, independent flip when fullscreen. Costs two full-size buffers per window and looser sync during interactive resize (WinUI path). `null` = framework decides (off today) | Windows |
+| `X11PlatformOptions.UseXShmFramebuffer = true` | 12.2 | MIT-SHM framebuffer transfer for **software rendering only** (32-bit visual). 12.2.1 creates the segments with `shmget(..., IPC_CREAT | 0777)` (`src/Avalonia.X11/XShm/X11ShmImage.cs:37`: any local account can attach and read the window's pixels) and only probes that the extension exists (`X11Info`), so a remote X server is not handled | Linux X11 |
 | `UsePartialPresentation = true` on `X11PlatformOptions` (EGL mode only), `WaylandPlatformOptions`, `DrmOutputOptions` | 12.2 | Presents only damaged regions; needs EGL buffer-age / partial-update extensions | Linux |
 | `.UsePlatformDetect().UseWaylandWithFallback()` (package `Avalonia.Wayland`) | 12.1 | Native Wayland (scaling, frame callbacks). Experimental, no accessibility yet; `UsePlatformDetect()` alone stays on X11 | Linux |
 | `SkiaOptions.UseStencilBuffers = true` | 12.1.2 | Faster clipping on GPU, worse vector anti-aliasing. On by default in 12.1.0, opt-in again since 12.1.2; the 12.1 blog is stale | GPU |

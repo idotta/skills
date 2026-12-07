@@ -38,13 +38,10 @@ align SDK, Avalonia packages and the test runner for your target before adopting
 - `AppBuilder.Configure<App>().UsePlatformDetect()` with no rendering, composition or Skia options set. The defaults
   carry the fallbacks (Win32: ANGLE then software; X11: GLX then software) that keep the app running on odd GPUs,
   VMs and remote sessions; a forced mode loses them.
-- Every performance option added in 12.1 and 12.2 is opt-in: `Win32PlatformOptions.UseCompositionSwapChain`,
-  `X11PlatformOptions.UseXShmFramebuffer`, `UsePartialPresentation`, the Wayland backend
-  (`UseWaylandWithFallback()`), `SkiaOptions.UseStencilBuffers`, `CompositionOptions.UseRegionDirtyRectClipping`.
-  Turn one on only after measuring on the target machines, record the measurement in the PR, and keep it in the
-  builder behind a named reason. What each costs, and the measurements to take, are in
-  `dotnet-desktop-recommended/performance.md`.
+- Rendering and platform performance options are opt-in: turn one on only after measuring on the target machines,
+  with the numbers in the PR. Which options, what each costs and what to measure: `dotnet-desktop-recommended`,
+  `performance.md`.
 - The property generator is on by default; keep it on (`AvaloniaPropertyGeneratorIsEnabled`) and add a source scan
-  to the gate that refuses hand-written `AvaloniaProperty.Register*` (a banned-symbols entry also trips on the
+  to the gate that refuses hand-written `AvaloniaProperty.Register*` and `AddOwner` (a banned-symbols entry also trips on the
   generator's own output).
 - Opaque windows by default: set `TransparencyLevelHint` only on a window that is translucent.

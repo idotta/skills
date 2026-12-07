@@ -3,7 +3,7 @@
 | Library | Purpose | NuGet |
 |---------|---------|-------|
 | Avalonia | Cross-platform UI framework | `Avalonia`, `Avalonia.Desktop`, `Avalonia.Themes.Fluent` |
-| ReactiveUI.Avalonia | ReactiveUI integration (Avalonia 12; `Avalonia.ReactiveUI` stopped at 11.x) | `ReactiveUI.Avalonia` |
+| ReactiveUI.Avalonia | ReactiveUI integration. Pin the 12.x line for Avalonia 12: NuGet's highest, 14.7.1, is an old build targeting Avalonia 11. `Avalonia.ReactiveUI` stopped at 11.x | `ReactiveUI.Avalonia` |
 | ReactiveUI | Reactive MVVM | `ReactiveUI`, `ReactiveUI.SourceGenerators` |
 | CommunityToolkit.Mvvm | Source-gen MVVM | `CommunityToolkit.Mvvm` |
 | ErrorOr | Result pattern | `ErrorOr` |

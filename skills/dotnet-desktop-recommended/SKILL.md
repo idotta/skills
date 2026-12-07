@@ -43,7 +43,7 @@ description: Use when building .NET 10 / C# 14 desktop apps — Avalonia (cross-
   <ItemGroup>
     <PackageReference Include="Avalonia" />
     <PackageReference Include="Avalonia.Desktop" />
-    <PackageReference Include="ReactiveUI.Avalonia" />       <!-- or CommunityToolkit.Mvvm; Avalonia.ReactiveUI stopped at 11.x -->
+    <PackageReference Include="ReactiveUI.Avalonia" />       <!-- 12.x line for Avalonia 12 (14.7.1 on NuGet targets Avalonia 11); or CommunityToolkit.Mvvm -->
     <PackageReference Include="Avalonia.Themes.Fluent" />
   </ItemGroup>
 </Project>
