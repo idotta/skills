@@ -1,6 +1,6 @@
 ---
 name: dotnet-desktop-recommended
-description: Use when building .NET 10 / C# 14 desktop apps — Avalonia (cross-platform, primary), also WPF and WinUI 3; MVVM with ReactiveUI or CommunityToolkit.Mvvm; UI-thread/Dispatcher marshalling, async in UI, Generic Host + DI in a desktop shell, compiled bindings, native interop (P/Invoke, LibraryImport), packaging/deployment (self-contained, single-file, NativeAOT, Velopack, MSIX); when seeing async-void misuse, UI-thread blocking, or event-handler memory leaks
+description: Use when building .NET 10 / C# 14 desktop apps — Avalonia (cross-platform, primary), also WPF and WinUI 3; MVVM with ReactiveUI or CommunityToolkit.Mvvm; UI-thread/Dispatcher marshalling, async in UI, Generic Host + DI in a desktop shell, compiled bindings, Avalonia 12.2+ performance (property generator, render-thread drawing, platform opt-ins), native interop (P/Invoke, LibraryImport), packaging/deployment (self-contained, single-file, NativeAOT, Velopack, MSIX); when seeing async-void misuse, UI-thread blocking, or event-handler memory leaks
 ---
 
 # .NET 10 & C# 14 Desktop Best Practices
@@ -15,6 +15,7 @@ description: Use when building .NET 10 / C# 14 desktop apps — Avalonia (cross-
 |------|--------|
 | [csharp.md](csharp.md) | C# 14: extension blocks, `field` keyword, null-conditional assignment |
 | [mvvm.md](mvvm.md) | ReactiveUI + CommunityToolkit.Mvvm source-gen, compiled bindings, commands, messenger, validation |
+| [performance.md](performance.md) | Avalonia 12.2+: property generator, typed bindings, render-thread drawing, FlexPanel/TableView, platform opt-ins to measure |
 | [threading.md](threading.md) | `Dispatcher.UIThread` marshalling, async in UI, `IProgress<T>`, background work, cancellation |
 | [infrastructure.md](infrastructure.md) | Generic Host in a desktop shell, DI, Options + `ValidateOnStart`, config, logging, channels, local SQLite, HTTP resilience |
 | [interop.md](interop.md) | `LibraryImport` source-gen P/Invoke, `SafeHandle`, marshalling, `Span`, cross-platform native loading |
@@ -42,7 +43,7 @@ description: Use when building .NET 10 / C# 14 desktop apps — Avalonia (cross-
   <ItemGroup>
     <PackageReference Include="Avalonia" />
     <PackageReference Include="Avalonia.Desktop" />
-    <PackageReference Include="Avalonia.ReactiveUI" />       <!-- or CommunityToolkit.Mvvm -->
+    <PackageReference Include="ReactiveUI.Avalonia" />       <!-- or CommunityToolkit.Mvvm; Avalonia.ReactiveUI stopped at 11.x -->
     <PackageReference Include="Avalonia.Themes.Fluent" />
   </ItemGroup>
 </Project>
@@ -81,7 +82,7 @@ internal static class Program
     // Referenced by the Avalonia previewer / designer.
     public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<App>()
         .UsePlatformDetect()
-        .UseReactiveUI()   // omit if using CommunityToolkit.Mvvm
+        .UseReactiveUI(_ => { })   // omit if using CommunityToolkit.Mvvm
         .LogToTrace();
 }
 
@@ -180,6 +181,10 @@ digraph {
 | Async command | Async `ReactiveCommand.CreateFromTask` / async `[RelayCommand]` | `async void` command body |
 | Event handler async | `async void` **only** here, wrapped in try/catch | `async void` anywhere else |
 | Bindings | Compiled bindings (`x:DataType` + `CompiledBinding`) | Reflection bindings (silent failures, slow) |
+| Avalonia property | `[GeneratedStyledProperty]` / `[GeneratedDirectProperty]` / `[GeneratedAttachedProperty]` (12.2+) | Hand-written `AvaloniaProperty.Register*` |
+| Hot binding (updates often) | Single-property path, VM exposes the target type (typed, no boxing) | Converter / `StringFormat` / `A.B` path on a live value |
+| Continuous drawing | `CompositionCustomVisualHandler` on the render thread | Timer + `InvalidateVisual()` + `Render` on the UI thread |
+| Platform perf options | Defaults; opt-ins only after measuring ([performance.md](performance.md)) | Copying flags from a blog post |
 | Cross-thread UI update | `Dispatcher.UIThread` / `RxApp.MainThreadScheduler` at the VM boundary | Touch UI-bound state from a bg thread |
 | Long work | `await Task.Run(...)` off the UI thread | Blocking the UI thread |
 | Extension members | C# 14 `extension<T>()` blocks | Traditional `this` extension methods |
@@ -247,6 +252,7 @@ dotnet format style analyzers       # run only the code-style / analyzer passes
 | Heavy work on the UI thread | `await Task.Run(...)` |
 | Updating bound props from bg thread | Marshal to UI thread first |
 | Reflection bindings | Compiled bindings (`x:DataType`) |
+| Timer invalidating visuals every frame | Render-thread custom visual; let the idle render loop sleep |
 | `+=` event without `-=` | Unsubscribe on dispose / weak events → leaks |
 | `new HttpClient()` per call | Inject typed `HttpClient` |
 | `net10.0-windows` for a cross-platform app | `net10.0` |

@@ -1,6 +1,6 @@
 # MVVM Patterns
 
-Two source-generator toolkits. **ReactiveUI** is first-class in Avalonia (`UseReactiveUI()`) and wins when you have async/reactive streams (throttling, `WhenAnyValue`, combined validity). **CommunityToolkit.Mvvm** has the least ceremony for plain property/command VMs. Pick one per project; both use source generators, so **VM property/command members are `partial`**.
+Two source-generator toolkits. **ReactiveUI** is first-class in Avalonia (`ReactiveUI.Avalonia`, `UseReactiveUI(_ => { })`) and wins when you have async/reactive streams (throttling, `WhenAnyValue`, combined validity). **CommunityToolkit.Mvvm** has the least ceremony for plain property/command VMs. Pick one per project; both use source generators, so **VM property/command members are `partial`**.
 
 ---
 
@@ -92,7 +92,7 @@ Reflection bindings fail silently and are slow. Compiled bindings are typed, val
 </UserControl>
 ```
 
-Set `<AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>` so plain `{Binding}` compiles. `x:DataType` is required for the compiler to resolve members.
+`AvaloniaUseCompiledBindingsByDefault` is `true` by default since Avalonia 12 (keep it explicit; never set it false), so plain `{Binding}` compiles. `x:DataType` is required for the compiler to resolve members. Since 12.2 simple bindings also skip boxing; see [performance.md](performance.md) for the shape that qualifies.
 
 > WPF/WinUI: compiled bindings use `{x:Bind}` (WinUI) or stay on `{Binding}` (WPF has no compiled binding). Same principle: strongly type the DataContext.
 

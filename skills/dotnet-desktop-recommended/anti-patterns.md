@@ -10,6 +10,8 @@
 | Touching bound state from a bg thread | Marshal via `Dispatcher.UIThread` / `RxApp.MainThreadScheduler` |
 | `event +=` without `-=` | Unsubscribe on dispose, or weak events → leaks |
 | Reflection bindings | Compiled bindings (`x:DataType`) |
+| Hand-written `AvaloniaProperty.Register*` | Property generator attributes (Avalonia 12.2+, [performance.md](performance.md)) |
+| Timer + `InvalidateVisual()` for continuous drawing | Composition custom visual on the render thread ([performance.md](performance.md)) |
 | `Window`/control types in a VM | Inject a service; marshal at the boundary |
 | `new HttpClient()` per call | Inject a typed `HttpClient` |
 | `[DllImport]` (new code) | `[LibraryImport]` source-gen |

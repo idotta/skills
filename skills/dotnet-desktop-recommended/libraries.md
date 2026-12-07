@@ -3,7 +3,7 @@
 | Library | Purpose | NuGet |
 |---------|---------|-------|
 | Avalonia | Cross-platform UI framework | `Avalonia`, `Avalonia.Desktop`, `Avalonia.Themes.Fluent` |
-| Avalonia.ReactiveUI | ReactiveUI integration | `Avalonia.ReactiveUI` |
+| ReactiveUI.Avalonia | ReactiveUI integration (Avalonia 12; `Avalonia.ReactiveUI` stopped at 11.x) | `ReactiveUI.Avalonia` |
 | ReactiveUI | Reactive MVVM | `ReactiveUI`, `ReactiveUI.SourceGenerators` |
 | CommunityToolkit.Mvvm | Source-gen MVVM | `CommunityToolkit.Mvvm` |
 | ErrorOr | Result pattern | `ErrorOr` |
@@ -18,7 +18,7 @@
 
 ## ReactiveUI
 
-Reactive MVVM: `WhenAnyValue`, `ReactiveCommand`, `ObservableAsPropertyHelper`, `Interaction`, activation. First-class in Avalonia via `UseReactiveUI()`. See mvvm.md and threading.md.
+Reactive MVVM: `WhenAnyValue`, `ReactiveCommand`, `ObservableAsPropertyHelper`, `Interaction`, activation. First-class in Avalonia via `UseReactiveUI(_ => { })` on the `AppBuilder`. See mvvm.md and threading.md.
 
 ```csharp
 Search = ReactiveCommand.CreateFromTask<string, IReadOnlyList<Hit>>(
