@@ -46,6 +46,9 @@ skillshare mcp serve --check [--target NAME]         # List skipped, editable an
   fail with a message. See [Upgrading Pi from 0.22](#upgrading-pi-from-022).
 - Preview with `skillshare sync mcp --dry-run --json`, then apply with
   `skillshare sync mcp --revision <revision>` to reject a stale plan.
+- A conflict with an unmanaged Agent entry blocks sync. `skillshare sync mcp --replace-entry
+  <target>:<server>` (repeatable) backs that entry up and writes the source definition, in
+  every `mcp.projects` root where it conflicts.
 - `mcp check [name...] [--json] [--no-dns]` writes no config file; without `--live` it starts nothing
   and writes nothing. It exits 1
   on an error (unset `fromEnv` variable, command not on PATH, client rule, conflict);
@@ -528,7 +531,7 @@ mcp:
   - No command edits `use` or `overrides`, and existing per-project copies are not converted. Edit
     `config.yaml`, or use the dashboard: **Loads in** in the server dialog or
     **Projects** in a shared server's expanded row on the **MCP** page, and
-    **Opt-in servers** on a project's **MCP** tab. Both places open an **Override** dialog
+    **Opt-in MCPs** on a project's **MCP** tab. Both places open an **Override** dialog
     for a project that uses the server; saving it replaces that root's override.
 - The preview names the file when one server appears in several places.
 

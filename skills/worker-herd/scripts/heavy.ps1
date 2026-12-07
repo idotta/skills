@@ -33,12 +33,17 @@ if (-not $Command -or $Command.Count -eq 0) {
     exit 2
 }
 
-$slots = if ($env:HEAVY_SLOTS) { [int]$env:HEAVY_SLOTS } else { 2 }
 $common = (git rev-parse --path-format=absolute --git-common-dir 2>$null)
 if (-not $common) { Write-Error 'heavy.ps1: not in a git repo'; exit 2 }
 $repo = Split-Path (Split-Path $common -Parent) -Leaf
 $dir = if ($env:HEAVY_DIR) { $env:HEAVY_DIR } else { Join-Path $HOME ".herdr/worktrees/$repo" }
 New-Item -ItemType Directory -Force $dir | Out-Null
+# The coordinator can change the slot count for running workers by writing <lock dir>/slots; change it only while no
+# slot is held, because callers on two different counts don't exclude each other.
+$slotsFile = Join-Path $dir 'slots'
+$slots = if ($env:HEAVY_SLOTS) { [int]$env:HEAVY_SLOTS }
+         elseif (Test-Path $slotsFile) { [int](Get-Content $slotsFile -TotalCount 1) }
+         else { 2 }
 
 function Get-Slot([int]$i, [int]$timeoutMs) {
     $m = [System.Threading.Mutex]::new($false, "Local\heavy-$repo-$i")
