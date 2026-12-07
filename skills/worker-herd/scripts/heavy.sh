@@ -8,7 +8,7 @@
 #   --all       take every slot, so nothing else heavy runs: stress runs, timing-sensitive measurements
 #   --deadline  bound a hang: on expiry, dump the stacks of every .NET process under the command, then kill it
 #
-#   HEAVY_SLOTS  slots on this machine (default 2)
+#   HEAVY_SLOTS  slots on this machine (default: the number in $HEAVY_DIR/slots, else 2)
 #   HEAVY_DIR    lock folder (default ~/.herdr/worktrees/<repo>; shared by every worktree of the repo)
 #
 # Exit code is the command's; 124 means the deadline killed it (stacks are in $HEAVY_DIR/stacks-<time>.txt).
@@ -25,12 +25,12 @@ while [ $# -gt 0 ]; do
 done
 [ $# -gt 0 ] || { echo "usage: heavy.sh [--all] [--deadline 30m] -- <command...>" >&2; exit 2; }
 
-slots="${HEAVY_SLOTS:-2}"
 if [ -z "${HEAVY_DIR:-}" ]; then
   common="$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)" || { echo "heavy.sh: not in a git repo; set HEAVY_DIR" >&2; exit 2; }
   HEAVY_DIR="$HOME/.herdr/worktrees/$(basename "$(dirname "$common")")"
 fi
 mkdir -p "$HEAVY_DIR"
+slots="${HEAVY_SLOTS:-$(cat "$HEAVY_DIR/slots" 2>/dev/null || echo 2)}"
 
 # Slots are taken in a fixed order, so two --all callers can't deadlock; a single-slot caller never waits on a second.
 held=()
