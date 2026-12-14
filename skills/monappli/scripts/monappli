@@ -1,0 +1,342 @@
+#!/usr/bin/env python3
+"""MonAppli (https://pssolucoes.app.br) API client for agents.
+
+Handles login, tenant selection, token caching and re-login; prints JSON.
+Credentials: $MONAPPLI_LOGIN + $MONAPPLI_PASSWORD, or a two-line file
+(login, password) at $MONAPPLI_CREDS (default ~/.config/monappli/creds).
+"""
+import argparse
+import json
+import mimetypes
+import os
+import re
+import sys
+import time
+import uuid
+import urllib.error
+import urllib.parse
+import urllib.request
+from datetime import datetime
+from html.parser import HTMLParser
+from pathlib import Path
+
+BASE = os.environ.get("MONAPPLI_URL", "https://pssolucoes.app.br").rstrip("/")
+CACHE = Path(os.environ.get("MONAPPLI_CACHE", Path.home() / ".cache" / "monappli" / "session.json"))
+CREDS = Path(os.environ.get("MONAPPLI_CREDS", Path.home() / ".config" / "monappli" / "creds"))
+CLIENT_ID = str(uuid.uuid4())
+SKILL_DIR = Path(__file__).resolve().parent.parent
+
+
+class ApiError(Exception):
+    def __init__(self, status, body):
+        self.status, self.body = status, body
+        super().__init__(f"HTTP {status}")
+
+
+def _http(method, path, body=None, token=None, raw=None, content_type=None):
+    headers = {"X-Client-Id": CLIENT_ID, "Accept": "application/json"}
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    data = raw
+    if body is not None:
+        data = json.dumps(body).encode()
+        headers["Content-Type"] = "application/json"
+    elif content_type:
+        headers["Content-Type"] = content_type
+    req = urllib.request.Request(BASE + "/api" + path, data=data, headers=headers, method=method)
+    try:
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            return resp.status, dict(resp.headers), resp.read()
+    except urllib.error.HTTPError as e:
+        payload = e.read()
+        try:
+            payload = json.loads(payload)
+        except ValueError:
+            payload = payload.decode("utf-8", "replace")
+        raise ApiError(e.code, payload) from None
+
+
+def _creds():
+    login, pw = os.environ.get("MONAPPLI_LOGIN"), os.environ.get("MONAPPLI_PASSWORD")
+    if login and pw:
+        return login, pw
+    if not CREDS.exists():
+        sys.exit(f"monappli: no credentials. Set MONAPPLI_LOGIN/MONAPPLI_PASSWORD or write "
+                 f"login and password on two lines to {CREDS}")
+    lines = [l.strip() for l in CREDS.read_text().splitlines() if l.strip()]
+    return lines[0], lines[1]
+
+
+def _pick_tenant(tenants):
+    want = os.environ.get("MONAPPLI_TENANT")
+    if not want:
+        return tenants[0]
+    for t in tenants:
+        if want == t["tenantId"] or want.lower() in (t.get("tradeName") or t["name"]).lower():
+            return t
+    sys.exit(f"monappli: tenant {want!r} not found; have: "
+             + ", ".join(t.get("tradeName") or t["name"] for t in tenants))
+
+
+def login():
+    user, pw = _creds()
+    _, _, out = _http("POST", "/auth/login", {"login": user, "password": pw})
+    pre = json.loads(out)
+    tenant = _pick_tenant(pre["tenants"])
+    _, _, out = _http("POST", "/auth/select-tenant", {"tenantId": tenant["tenantId"]}, token=pre["selectionToken"])
+    session = json.loads(out)
+    CACHE.parent.mkdir(parents=True, exist_ok=True)
+    fd = os.open(CACHE, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w") as f:
+        json.dump(session, f)
+    return session
+
+
+def session(force=False):
+    if not force and CACHE.exists():
+        s = json.loads(CACHE.read_text())
+        exp = datetime.fromisoformat(re.sub(r"(\.\d{6})\d*", r"\1", s["expiresAt"]).replace("Z", "+00:00"))
+        if exp.timestamp() - time.time() > 60:
+            return s
+    return login()
+
+
+def call(method, path, body=None, raw=None, content_type=None):
+    try:
+        return _http(method, path, body, session()["accessToken"], raw, content_type)
+    except ApiError as e:
+        if e.status != 401:
+            raise
+        return _http(method, path, body, session(force=True)["accessToken"], raw, content_type)
+
+
+def _multipart(field, file_path, extra):
+    boundary = uuid.uuid4().hex
+    parts = []
+    for k, v in extra:
+        parts.append(f'--{boundary}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode())
+    name = Path(file_path).name
+    ctype = mimetypes.guess_type(name)[0] or "application/octet-stream"
+    parts.append(f'--{boundary}\r\nContent-Disposition: form-data; name="{field}"; filename="{name}"\r\n'
+                 f'Content-Type: {ctype}\r\n\r\n'.encode() + Path(file_path).read_bytes() + b"\r\n")
+    parts.append(f"--{boundary}--\r\n".encode())
+    return b"".join(parts), f"multipart/form-data; boundary={boundary}"
+
+
+def _path(p, query):
+    if not p.startswith("/"):
+        p = "/" + p
+    if p.startswith("/api/"):
+        p = p[4:]
+    if query:
+        sep = "&" if "?" in p else "?"
+        p += sep + urllib.parse.urlencode([tuple(q.split("=", 1)) for q in query])
+    return p
+
+
+def _body(arg):
+    if arg is None:
+        return None
+    if arg == "-":
+        return json.load(sys.stdin)
+    if arg.startswith("@"):
+        return json.loads(Path(arg[1:]).read_text())
+    return json.loads(arg)
+
+
+def _print(status, headers, out, args):
+    if not out:
+        print(json.dumps({"status": status}))
+        return
+    ctype = headers.get("Content-Type", "")
+    if "json" not in ctype:
+        sys.stdout.buffer.write(out)
+        return
+    data = json.loads(out)
+    if args.jq:
+        for key in args.jq.split("."):
+            data = data[int(key)] if isinstance(data, list) else data[key]
+    print(json.dumps(data, ensure_ascii=False, indent=None if args.compact else 2))
+
+
+def cmd_request(args):
+    method = args.cmd.upper()
+    path = _path(args.path, args.query)
+    body = _body(args.data)
+    if method in ("POST", "PUT", "PATCH", "DELETE") and args.dry_run:
+        print(json.dumps({"dry_run": True, "method": method, "url": BASE + "/api" + path, "body": body},
+                         ensure_ascii=False, indent=2))
+        return
+    if body is None and method in ("POST", "PUT", "PATCH"):
+        body = {} if args.empty_object else None
+    status, headers, out = call(method, path, body)
+    _print(status, headers, out, args)
+
+
+def cmd_upload(args):
+    path = _path(args.path, args.query)
+    raw, ctype = _multipart(args.field, args.file, [f.split("=", 1) for f in args.form])
+    if args.dry_run:
+        print(json.dumps({"dry_run": True, "method": "POST", "url": BASE + "/api" + path, "file": args.file}))
+        return
+    status, headers, out = call("POST", path, raw=raw, content_type=ctype)
+    _print(status, headers, out, args)
+
+
+def cmd_download(args):
+    status, headers, out = call(args.method.upper(), _path(args.path, args.query))
+    name = args.output
+    if not name:
+        m = re.search(r"filename\*=[^']*''([^;]+)|filename=\"?([^\";]+)", headers.get("Content-Disposition", ""))
+        name = urllib.parse.unquote(m.group(1) or m.group(2)) if m else "download.bin"
+    Path(name).write_bytes(out)
+    print(json.dumps({"saved": str(Path(name).resolve()), "bytes": len(out),
+                      "contentType": headers.get("Content-Type")}))
+
+
+def cmd_whoami(args):
+    s = session(force=args.relogin)
+    print(json.dumps({k: s[k] for k in ("user", "tenant", "permissions", "modules", "expiresAt")},
+                     ensure_ascii=False, indent=2))
+
+
+def cmd_tenants(args):
+    user, pw = _creds()
+    _, _, out = _http("POST", "/auth/login", {"login": user, "password": pw})
+    print(json.dumps(json.loads(out)["tenants"], ensure_ascii=False, indent=2))
+
+
+def cmd_ops(args):
+    text = (SKILL_DIR / "reference" / "catalog.md").read_text()
+    pats = [re.compile(t, re.I) for t in args.terms]
+    section = ""
+    for line in text.splitlines():
+        if line.startswith("## "):
+            section = line[3:]
+        elif line.startswith("- ") and all(p.search(line) or p.search(section) for p in pats):
+            print(line[2:])
+
+
+class _HtmlText(HTMLParser):
+    BLOCK = {"p", "div", "li", "tr", "h1", "h2", "h3", "h4", "h5", "h6", "blockquote", "pre", "br", "hr"}
+
+    def __init__(self):
+        super().__init__()
+        self.out, self.lists = [], []
+
+    def handle_starttag(self, tag, attrs):
+        if tag in ("ul", "ol"):
+            self.lists.append(tag)
+        elif tag in self.BLOCK and not (self.out and re.search(r"(- |\d\. |\[[ x]\] )$", self.out[-1])):
+            self.out.append("\n")
+        if tag in ("h1", "h2", "h3", "h4", "h5", "h6"):
+            self.out.append("#" * int(tag[1]) + " ")
+        elif tag == "li":
+            self.out.append("  " * (len(self.lists) - 1) + ("1. " if self.lists and self.lists[-1] == "ol" else "- "))
+            if dict(attrs).get("data-checked") is not None:
+                self.out.append("[x] " if dict(attrs)["data-checked"] == "true" else "[ ] ")
+        elif tag in ("td", "th"):
+            self.out.append(" | ")
+
+    def handle_endtag(self, tag):
+        if tag in ("ul", "ol") and self.lists:
+            self.lists.pop()
+
+    def handle_data(self, data):
+        self.out.append(data)
+
+    def text(self):
+        return re.sub(r"\n{3,}", "\n\n", "".join(self.out)).strip()
+
+
+def cmd_page(args):
+    _, _, out = call("GET", f"/pages/{args.page_id}")
+    page = json.loads(out)
+    _, _, out = call("GET", f"/pages/{args.page_id}/versions")
+    versions = json.loads(out).get("versions") or []
+    result = {k: page.get(k) for k in ("id", "name", "linkType", "linkName", "status", "lastEditedAt",
+                                         "lastEditedByName", "openCommentCount")}
+    result["url"] = f"{BASE}/app/artefatos/paginas/{page['id']}"
+    if not versions:
+        result.update(source="previewText (first 500 chars only; no version yet)", text=page.get("previewText"))
+    else:
+        _, _, out = call("GET", f"/pages/{args.page_id}/versions/{versions[0]['id']}")
+        v = json.loads(out)
+        result.update(source=f"version {v['number']} ({v['kind']}) from {v['createdAt']}",
+                      stale=bool(page.get("lastEditedAt")) and page["lastEditedAt"] > v["createdAt"])
+        if args.html:
+            result["html"] = v.get("html")
+        else:
+            p = _HtmlText()
+            p.feed(v.get("html") or "")
+            result["text"] = p.text()
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+
+
+def cmd_logout(args):
+    CACHE.unlink(missing_ok=True)
+    print(json.dumps({"loggedOut": True}))
+
+
+def main():
+    ap = argparse.ArgumentParser(prog="monappli", description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+
+    def out_opts(p):
+        p.add_argument("--jq", help="dot path into the JSON result, e.g. items.0.id")
+        p.add_argument("--compact", action="store_true", help="one-line JSON")
+
+    for m in ("get", "post", "put", "patch", "delete"):
+        p = sub.add_parser(m, help=f"{m.upper()} /api<path>")
+        p.add_argument("path", help="API path, e.g. /tickets/mine (the /api prefix is optional)")
+        p.add_argument("-q", "--query", action="append", default=[], help="query param k=v (repeatable)")
+        p.add_argument("-d", "--data", help="JSON body, @file.json, or - for stdin")
+        p.add_argument("--empty-object", action="store_true", help="send {} when no --data is given")
+        p.add_argument("--dry-run", action="store_true", help="print the write request instead of sending it")
+        out_opts(p)
+        p.set_defaults(fn=cmd_request)
+
+    p = sub.add_parser("upload", help="multipart POST of a file")
+    p.add_argument("path")
+    p.add_argument("file")
+    p.add_argument("--field", default="file", help="form field name (default: file)")
+    p.add_argument("-f", "--form", action="append", default=[], help="extra form field k=v")
+    p.add_argument("-q", "--query", action="append", default=[])
+    p.add_argument("--dry-run", action="store_true")
+    out_opts(p)
+    p.set_defaults(fn=cmd_upload)
+
+    p = sub.add_parser("download", help="save a binary response to a file")
+    p.add_argument("path")
+    p.add_argument("-o", "--output")
+    p.add_argument("-X", "--method", default="GET")
+    p.add_argument("-q", "--query", action="append", default=[])
+    p.set_defaults(fn=cmd_download)
+
+    p = sub.add_parser("whoami", help="current user, tenant and permissions")
+    p.add_argument("--relogin", action="store_true")
+    p.set_defaults(fn=cmd_whoami)
+
+    p = sub.add_parser("page", help="read a page's text (from its newest saved version)")
+    p.add_argument("page_id")
+    p.add_argument("--html", action="store_true", help="print the version's HTML instead of text")
+    p.set_defaults(fn=cmd_page)
+
+    sub.add_parser("tenants", help="organizations this login can use").set_defaults(fn=cmd_tenants)
+    sub.add_parser("logout", help="drop the cached token").set_defaults(fn=cmd_logout)
+
+    p = sub.add_parser("ops", help="search the operation catalog (regex terms, all must match)")
+    p.add_argument("terms", nargs="*")
+    p.set_defaults(fn=cmd_ops)
+
+    args = ap.parse_args()
+    try:
+        args.fn(args)
+    except ApiError as e:
+        print(json.dumps({"error": e.status, "detail": e.body}, ensure_ascii=False, indent=2), file=sys.stderr)
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

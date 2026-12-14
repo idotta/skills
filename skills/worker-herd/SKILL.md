@@ -33,6 +33,9 @@ $H --all --deadline 30m -- taskset -c 0,1 eng/stress-tests.sh         # stress: 
 - A long-running process a check starts (a simulator stack, a service under test) is heavy too. It runs under
   `heavy.sh` with a deadline and is stopped when the check ends. When watching the herd, look for such processes
   outside any slot: one forgotten pair can hold cores for hours and push the CPU to its thermal limit.
+- A stress run is for chasing a suspected race: a red or hung run that may depend on timing. It is never a readiness
+  gate, never routine before a merge, and never run "to be sure". Follow the repo's own rule on when stress runs, if it
+  has one; otherwise, start one only to reproduce a failure or to prove the fix for one.
 - Stress and any timing-sensitive measurement take `--all`. A run that was red while other heavy work ran settles
   nothing; rerun it under `--all` before calling a failure "load".
 - `--deadline` should be about 3× the command's normal time. On expiry it writes the stacks of every .NET process in
@@ -94,11 +97,22 @@ Workers aren't recycled. Once a worker's last PR merges:
 
 New work gets a new worker with a fresh brief.
 
+No recycling, before or after the last merge, unless you have a real case and state it to the user:
+- A worker keeps only its own issue's PRs: their review fixes, CI, PR-Agent, rebases and conflicts. Anything else (a
+  flaky test it didn't cause, a defect it found elsewhere, the next issue) goes to a new worker, even while it sits idle.
+  "It's idle" or "it knows the code" is not a case.
+- A real case is rare: the new work can't be done without the worker's unpushed state, or splitting it off would make
+  two PRs fight over the same lines. Say which, in one line, when you hand it over.
+- A worker resumed after a pause (the user asked, or it waited on a dependency) is not recycled: it's its original work.
+
 ## Reviews
 
 - Give each PR a review subagent with the code, the issue and the rules, and the worker's claims to check rather than
   your conclusion. The rules include the repo's architecture decisions (ADRs, module boundaries), not just its coding
   and test rules: a diff can be correct and still put a module's type where the platform must not know it. On a loaded machine, tell it to read only, with no builds or tests.
+- Every review, re-reviews of a later head included, gets a fresh subagent. Don't resume an earlier reviewer: it is
+  anchored on its own findings and checks its fixes rather than reading the code. Give the new one the code, the rules,
+  the worker's claims and the earlier findings as claims to verify, never your conclusions.
 - Send the findings back to the worker in one message: what blocks, what to fix in this PR, and what to file as an
   issue. A design call that is clearly an engineering one, you make and state. One that is the user's, you ask.
 - A PR that changes what users see isn't ready until it has been run on its final head and looked at at the target
@@ -115,8 +129,11 @@ New work gets a new worker with a fresh brief.
     the check runs.
   - Before reporting the PR as ready, look yourself at a screenshot of every state the PR changes. The subagent's
     measurements and its own reading of the screenshots back that up; they don't replace it.
-- A PR is ready when CI is green on its head, its stress run is clean under `--all`, and its review is answered. Then
-  tell the user, with the merge order when PRs conflict or stack.
+- A PR is ready when CI is green on its head, its review is answered, and every
+  review thread on it is resolved: each PR-Agent or human inline thread has a reply in the thread (fixed in <sha>, or
+  "unreachable: <what rules it out>") and is marked resolved. One summary comment doesn't count. Check with
+  `gh api graphql` (`reviewThreads { isResolved }`) before telling the user. Then tell the user, with the merge order
+  when PRs conflict or stack.
 
 ## Reporting to the user
 
