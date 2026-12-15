@@ -1,0 +1,30 @@
+#!/usr/bin/env -S ${HOME}/.local/share/transcribe/bin/python
+"""transcribe FILE [--model M] [--lang L]: print the transcript and copy it to the clipboard."""
+import argparse, os, shutil, subprocess, sys
+import numpy as np
+import ctypes, glob, site
+for pat in ("nvidia/cublas/lib/libcublas*.so.*", "nvidia/cudnn/lib/libcudnn*.so.*"):
+    for lib in sorted(glob.glob(os.path.join(site.getsitepackages()[0], pat))):
+        ctypes.CDLL(lib, mode=ctypes.RTLD_GLOBAL)
+from faster_whisper import WhisperModel
+
+p = argparse.ArgumentParser()
+p.add_argument("file")
+p.add_argument("--model", default=os.environ.get("TRANSCRIBE_MODEL", "small"))
+p.add_argument("--lang", default=None)
+p.add_argument("--hint", default=None, help="vocabulary/context; default: ~/.config/transcribe/vocab.txt")
+a = p.parse_args()
+
+vocab = os.path.expanduser("~/.config/transcribe/vocab.txt")
+hint = a.hint if a.hint is not None else (open(vocab).read().strip() if os.path.exists(vocab) else None)
+m = WhisperModel(a.model, device=os.environ.get("TRANSCRIBE_DEVICE", "auto"), compute_type="int8")
+raw = subprocess.run(["gst-launch-1.0", "-q", "filesrc", f"location={a.file}", "!", "decodebin", "!",
+    "audioconvert", "!", "audioresample", "!", "audio/x-raw,format=F32LE,rate=16000,channels=1", "!",
+    "fdsink", "fd=1"], capture_output=True, check=True).stdout
+segs, info = m.transcribe(np.frombuffer(raw, np.float32), language=a.lang, vad_filter=True, initial_prompt=hint or None)
+text = " ".join(s.text.strip() for s in segs).strip()
+print(text)
+for cmd in (["wl-copy"], ["xclip", "-selection", "clipboard"]):
+    if shutil.which(cmd[0]) and subprocess.run(cmd, input=text.encode(), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0:
+        print(f"[copied, {info.language}]", file=sys.stderr)
+        break
